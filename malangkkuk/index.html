@@ -46,6 +46,12 @@ button{font:inherit; color:inherit}
   radial-gradient(85% 55% at 14% 4%, #e4edf7 0%, rgba(228,237,247,0) 60%),
   radial-gradient(85% 58% at 90% 94%, #f5ead4 0%, rgba(245,234,212,0) 60%),
   linear-gradient(180deg, #f2ede3 0%, #fffdf8 50%, #efe5d3 100%)}
+.bg-slime{background:
+  radial-gradient(85% 55% at 12% 4%, #c4f7e8 0%, rgba(196,247,232,0) 60%),
+  radial-gradient(85% 58% at 92% 94%, #ffd9f0 0%, rgba(255,217,240,0) 60%),
+  linear-gradient(180deg, #e9fcf6 0%, #f6f1ff 52%, #e3f7ff 100%)}
+body[data-mode="slime"] .bg-slime{opacity:1}
+body[data-mode="slime"]{--c1:#7fe3d0; --c2:#c9b3ff; --c3:#ffa8c8}
 body[data-mode="malang"] .bg-malang{opacity:1}
 body[data-mode="keycap"] .bg-keycap{opacity:1}
 body[data-mode="wax"] .bg-wax{opacity:1}
@@ -111,7 +117,7 @@ body[data-mode="wax"]{--c1:#7edb8a; --c2:#ffd66e; --c3:#38b877}
 .rbtn.off{color:#9587b8; background:rgba(255,255,255,.5)}
 
 /* mode buttons */
-.modes{flex:0 0 auto; display:flex; justify-content:center; align-items:flex-start; gap:clamp(6px, 4.4vw, 24px); margin-top:14px; padding:0 10px}
+.modes{flex:0 0 auto; display:flex; justify-content:center; align-items:flex-start; gap:clamp(4px, 3.2vw, 16px); margin-top:14px; padding:0 10px}
 .mode{
   appearance:none; -webkit-appearance:none; border:0; background:none; padding:4px 2px 2px;
   display:flex; flex-direction:column; align-items:center; gap:5px;
@@ -143,6 +149,9 @@ body[data-mode="wax"]{--c1:#7edb8a; --c2:#ffd66e; --c3:#38b877}
 .mini4 i:nth-child(3){background:#a9dd6e} .mini4 i:nth-child(4){background:#ffd166}
 .orb-wax{background:radial-gradient(circle at 34% 30%, #f4ffc0 0%, #a8ee58 30%, #5fd23a 62%, #2ea42f 100%); overflow:hidden}
 .orb-wax::after{content:''; position:absolute; left:22%; top:15%; width:28%; height:18%; border-radius:50%; background:rgba(255,255,255,.7); filter:blur(1px); transform:rotate(-25deg)}
+.orb-slime{background:radial-gradient(circle at 34% 30%, #f6fffc 0%, #b6f4e6 30%, #7fe3d0 60%, #74c8ee 100%); overflow:hidden}
+.orb-slime::after{content:''; position:absolute; left:20%; top:14%; width:32%; height:20%; border-radius:50%; background:rgba(255,255,255,.85); filter:blur(1px); transform:rotate(-25deg)}
+.orb-slime::before{content:''; position:absolute; left:30%; top:52%; width:18%; height:18%; border-radius:50%; background:rgba(255,255,255,.55); box-shadow:12px 6px 0 -3px rgba(255,255,255,.45), -8px 10px 0 -4px rgba(255,255,255,.4)}
 .badge-hot{
   position:absolute; top:5px; right:-4px;
   background:linear-gradient(135deg,#ff5f8f,#ff3a6b); color:#fff;
@@ -300,6 +309,42 @@ body[data-mode="wax"]{--c1:#7edb8a; --c2:#ffd66e; --c3:#38b877}
 .chip[aria-pressed="true"]{background:#fff; border-color:var(--chipc,#ff8ab5); color:#34247a; box-shadow:0 5px 12px rgba(120,90,170,.22); transform:translateY(-1px)}
 .chip .dot{width:13px; height:13px; border-radius:50%; background:var(--chipc,#ffb27a); box-shadow:inset 0 -2px 0 rgba(0,0,0,.14), 0 0 0 1.5px #fff; flex:0 0 auto}
 
+/* slime controls (powder palette + action row) */
+.sub.slime-sub{flex-direction:column; align-items:stretch; justify-content:flex-start; gap:6px; padding:0 10px 2px; min-height:0}
+.powrow{display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:5px}
+.pchip{
+  position:relative; appearance:none; -webkit-appearance:none; border:2px solid rgba(255,255,255,.92);
+  background:rgba(255,255,255,.55); color:#463a86; border-radius:16px; min-height:52px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+  font-family:'Pretendard',sans-serif; font-weight:800; font-size:11.5px; line-height:1.05;
+  padding:3px 1px 6px; cursor:pointer; white-space:nowrap; overflow:hidden;
+  box-shadow:0 2px 6px rgba(110,90,160,.1);
+  transition:transform .12s ease, background .15s, border-color .15s, box-shadow .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.pchip:active{transform:scale(.94)}
+.pchip:focus-visible{outline:3px solid #7b5cf5; outline-offset:2px}
+.pchip .ico{font-size:18px; line-height:1}
+.pchip[aria-pressed="true"]{background:#fff; border-color:var(--pc,#7fdccb); color:#2b2166; box-shadow:0 5px 12px rgba(110,90,160,.24); transform:translateY(-1px)}
+.pchip .mixbar{position:absolute; left:9px; right:9px; bottom:3px; height:3px; border-radius:2px; background:rgba(120,100,170,.14); overflow:hidden}
+.pchip .mixbar i{display:block; height:100%; width:0%; background:var(--pc,#7fdccb); border-radius:2px; transition:width .18s}
+.actrow{display:flex; align-items:center; gap:6px}
+.sbtn{
+  appearance:none; -webkit-appearance:none; border:2px solid rgba(255,255,255,.95); border-radius:999px;
+  min-height:44px; height:44px; display:inline-flex; align-items:center; justify-content:center; gap:4px;
+  font-family:'Pretendard',sans-serif; font-weight:800; font-size:13px; color:#463a86;
+  background:rgba(255,255,255,.62); padding:0 10px; cursor:pointer; white-space:nowrap; min-width:0;
+  box-shadow:0 2px 6px rgba(110,90,160,.12); transition:transform .12s ease, background .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.sbtn:active{transform:scale(.94)}
+.sbtn:focus-visible{outline:3px solid #7b5cf5; outline-offset:2px}
+.sbtn .cdot{width:17px; height:17px; border-radius:50%; background:radial-gradient(circle at 34% 30%, #fff, var(--cc,#7fe3d0) 72%); box-shadow:inset 0 -2px 0 rgba(0,0,0,.12), 0 0 0 1.5px #fff; flex:0 0 auto}
+.colorbtn{flex:0 0 auto; padding:0 9px 0 7px; font-size:12.5px}
+.blowbtn{flex:1 1 auto; background:linear-gradient(135deg,#e6fff9,#e8e1ff); color:#2f4a80; overflow:hidden}
+.blowbtn.ready{background:linear-gradient(135deg,#ffe3f1,#ffe9cf); color:#b2395f}
+.newbtn{flex:0 0 auto; padding:0 9px; font-size:12.5px}
+
 /* toast */
 .toast{
   position:absolute; left:50%; top: calc(env(safe-area-inset-top, 0px) + 8px); transform:translateX(-50%);
@@ -319,6 +364,13 @@ body[data-mode="wax"]{--c1:#7edb8a; --c2:#ffd66e; --c3:#38b877}
   .modes{gap:4px}
   .mode{min-width:66px}
   .reset-chip{font-size:13px; padding:0 14px}
+  .pchip{font-size:10.5px; min-height:48px; border-radius:14px; gap:0}
+  .pchip .ico{font-size:16px}
+  .powrow{gap:4px}
+  .sbtn{font-size:12px; padding:0 8px}
+  .colorbtn{padding:0 7px 0 6px}
+  .newbtn{padding:0 7px}
+  .actrow{gap:4px}
 }
 /* short screens */
 @media (max-height:620px){
@@ -344,6 +396,7 @@ body[data-mode="wax"]{--c1:#7edb8a; --c2:#ffd66e; --c3:#38b877}
 <div class="bg bg-keycap"></div>
 <div class="bg bg-wax"></div>
 <div class="bg bg-starch"></div>
+<div class="bg bg-slime"></div>
 <div class="decor-layer" id="decor" aria-hidden="true"></div>
 
 <div class="app" id="app">
@@ -371,6 +424,10 @@ body[data-mode="wax"]{--c1:#7edb8a; --c2:#ffd66e; --c3:#38b877}
       <span class="orb orb-wax"></span>
       <span>왁뿌볼</span>
       <span class="badge-hot">HOT</span>
+    </button>
+    <button type="button" class="mode" data-mode="slime" aria-pressed="false">
+      <span class="orb orb-slime"></span>
+      <span>슬라임</span>
     </button>
   </nav>
 
@@ -500,14 +557,16 @@ const state = {
   sw: store.get('malang.switch', 'blue'),
   flavor: store.get('malang.flavor', 'apple'),
   sound: store.get('malang.sound', '1') !== '0',
-  vol: clamp(parseInt(store.get('malang.vol', '1'), 10) || 0, 0, 2)
+  vol: clamp(parseInt(store.get('malang.vol', '1'), 10) || 0, 0, 2),
+  slimeColor: store.get('malang.slimeColor', 'mint')
 };
 if(!SKIN_KEYS().includes(state.skin)) state.skin = 'peach';
 if(!['blue','brown','red'].includes(state.sw)) state.sw = 'blue';
 if(!['apple','watermelon','strawberry'].includes(state.flavor)) state.flavor = 'apple';
+if(!['mint','lavender','peach'].includes(state.slimeColor)) state.slimeColor = 'mint';
 (function(){
   const m = store.get('malang.mode', 'malang');
-  if(['malang','keycap','wax'].includes(m)) state.mode = m;
+  if(['malang','keycap','wax','slime'].includes(m)) state.mode = m;
 })();
 function SKIN_KEYS(){ return ['peach','butter','cloud','starch']; }
 
@@ -534,7 +593,17 @@ const Haptic = (function(){
     starchReset(){ buzz([16, 28, 18]); },  // 전분: 동글게 빚기
     keyTap(){ buzz(12); },                 // 키캡 딸깍
     waxCrack(){ buzz(20); },               // 왁뿌볼 금가기
-    waxBreak(){ buzz(45); }                // 왁뿌볼 완전 파손
+    waxBreak(){ buzz(45); },               // 왁뿌볼 완전 파손
+    slimePoke(){ buzz(14); },              // 슬라임 꾹 누르기
+    slimeHold(d){ buzz(d > 0.6 ? [10, 18, 12] : 8); }, // 슬라임 꾹꾹 누르는 동안
+    slimePop(big){ buzz(big ? 16 : 7); },  // 기포 뽀드득
+    slimeRub(){ buzz(4); },                // 슬라임 비비기
+    slimeRelease(){ buzz([12, 26, 18]); }, // 슬라임 놓기
+    slimeSprinkle(){ buzz(6); },           // 가루 톡톡
+    slimeKnead(){ buzz(10); },             // 가루 반죽
+    slimeBlow(){ buzz([10, 26, 10, 26, 14]); }, // 바풍 부풀리기
+    slimePopBalloon(){ buzz([45, 40, 70]); },   // 바풍 퍼엉~
+    slimeReset(){ buzz([14, 24, 14]); }    // 새 슬라임
   };
 })();
 
@@ -870,10 +939,140 @@ const Snd = (function(){
     burst(t, { freq: 3600, q: 3, decay: 0.01, gain: 0.18 });
     tone(t, { type: 'sine', f0: 520, f1: 400, decay: 0.03, gain: 0.1 });
   }
+  /* ---------- slime (뽀드득 / 바풍) ---------- */
+  function slimeCrackle(t, count, spread, gainBase, mix, bright){
+    const snow = mix ? mix.snow : 0, crunch = mix ? mix.crunch : 0;
+    for(let i = 0; i < count; i++){
+      const tt = t + Math.random() * spread;
+      const f = (bright ? 2900 : 2200) + Math.random() * 2400;
+      burst(tt, { type: 'bandpass', freq: jit(f, 0.14), q: 1.6 + Math.random() * 1.8, decay: 0.014 + Math.random() * 0.026, gain: gainBase * (0.6 + Math.random() * 0.7), attack: 0.001, rate: 1.04 + Math.random() * 0.3 });
+    }
+    if(crunch > 0.12){
+      const n = Math.max(2, Math.round(count * crunch));
+      for(let i = 0; i < n; i++){
+        const tt = t + Math.random() * spread * 1.2;
+        burst(tt, { type: 'bandpass', freq: jit(650 + Math.random() * 1700, 0.15), q: 1.1 + Math.random(), decay: 0.022 + Math.random() * 0.03, gain: gainBase * (0.7 + 0.9 * crunch), attack: 0.0015, rate: 0.95 });
+        burst(tt + 0.002, { type: 'highpass', freq: 3200, q: 0.8, decay: 0.01, gain: gainBase * 0.35 * crunch });
+      }
+    }
+    if(snow > 0.12){
+      burst(t + 0.01, { type: 'bandpass', freq: 3300 + Math.random() * 900, freqEnd: 2200, q: 0.6, decay: 0.11, gain: gainBase * 1.15 * snow, attack: 0.018, rate: 1.05 });
+    }
+  }
+  function slimeShimmer(t, mix, gain){
+    const gl = mix ? Math.max(mix.glitter, mix.pearl * 0.8, mix.star * 0.7) : 0;
+    if(gl <= 0.15) return;
+    const f = 2300 + Math.random() * 1700;
+    tone(t, { type: 'triangle', f0: f, f1: f * 1.02, decay: 0.06, gain: gain * gl, attack: 0.004 });
+  }
+  function slimePressS(t, d, mix){
+    d = clamp(d == null ? 0.4 : d, 0, 1.2);
+    const snow = mix ? mix.snow : 0;
+    tone(t, { type: 'sine', f0: jit(220 - 30 * snow), f1: 92, bend: 0.1, decay: 0.14, gain: 0.42 - 0.1 * snow, attack: 0.003 });
+    tone(t + 0.004, { type: 'triangle', f0: 132, f1: 70, bend: 0.12, decay: 0.12, gain: 0.2, attack: 0.004 });
+    burst(t, { type: 'lowpass', freq: 640 - 200 * snow, freqEnd: 220, q: 1.0, decay: 0.13, gain: 0.28, attack: 0.004 });
+    tone(t + 0.008, { type: 'sine', f0: jit(540), f1: 250, bend: 0.06, decay: 0.06, gain: 0.16, attack: 0.002 });
+    burst(t + 0.006, { type: 'bandpass', freq: jit(1750), freqEnd: 900, q: 3, decay: 0.055, gain: 0.2, attack: 0.003 });
+    slimeCrackle(t + 0.01, 6, 0.085, 0.18 + 0.06 * d, mix, true);
+    slimeShimmer(t + 0.03, mix, 0.07);
+  }
+  function slimeHoldS(t, d, mix){
+    tone(t, { type: 'sine', f0: jit(150), f1: 98, bend: 0.14, decay: 0.13, gain: 0.06 + 0.08 * d, attack: 0.02 });
+    burst(t, { type: 'bandpass', freq: 880, freqEnd: 480, q: 1.6, decay: 0.11, gain: 0.05 + 0.08 * d, attack: 0.02 });
+    slimeCrackle(t + 0.005, 4, 0.1, 0.05 + 0.06 * d, mix, true);
+  }
+  function slimePopS(t, size, mix){
+    size = clamp(size == null ? 1 : size, 0.4, 1.5);
+    const snow = mix ? mix.snow : 0;
+    burst(t, { type: 'bandpass', freq: jit(4200), q: 2.2, decay: 0.012, gain: 0.3 * size, attack: 0.0008 });
+    tone(t, { type: 'sine', f0: jit(820), f1: 250, bend: 0.05, decay: 0.055, gain: 0.24 * size, attack: 0.0015 });
+    tone(t + 0.004, { type: 'sine', f0: jit(1280), f1: 600, bend: 0.03, decay: 0.03, gain: 0.11 * size, attack: 0.001 });
+    burst(t, { type: 'bandpass', freq: jit(1500), freqEnd: 700, q: 3.4, decay: 0.04, gain: 0.16 * size, attack: 0.002 });
+    slimeCrackle(t + 0.004, 4, 0.045, 0.16 * size, mix, true);
+    if(snow > 0.15) burst(t + 0.008, { type: 'bandpass', freq: 2500, freqEnd: 1300, q: 0.7, decay: 0.08, gain: 0.11 * snow * size, attack: 0.012 });
+    slimeShimmer(t + 0.012, mix, 0.09);
+  }
+  function slimeRubS(t, mix){
+    burst(t, { type: 'bandpass', freq: jit(1400), freqEnd: 950, q: 2.4, decay: 0.04, gain: 0.085, attack: 0.006 });
+    slimeCrackle(t + 0.004, 2, 0.035, 0.06, mix, true);
+  }
+  function slimeReleaseS(t, d, mix){
+    const dp = clamp(d || 0.3, 0.15, 1.2);
+    tone(t, { type: 'sine', f0: 420 + 120 * dp, f1: 140, bend: 0.11, decay: 0.14, gain: 0.34 + 0.12 * dp, attack: 0.003, vib: { rate: 24, depth: 22 } });
+    tone(t, { type: 'triangle', f0: 210, f1: 105, bend: 0.12, decay: 0.11, gain: 0.14, attack: 0.003 });
+    burst(t, { type: 'bandpass', freq: 1500, freqEnd: 520, q: 1.6, decay: 0.07, gain: 0.2, attack: 0.004 });
+    slimeCrackle(t + 0.006, 5, 0.07, 0.13 + 0.05 * dp, mix, true);
+    if(dp > 0.42){
+      tone(t + 0.07, { type: 'sine', f0: 760, f1: 330, bend: 0.05, decay: 0.07, gain: 0.14, attack: 0.004 });
+      slimeCrackle(t + 0.075, 3, 0.04, 0.12, mix, true);
+    }
+    slimeShimmer(t + 0.05, mix, 0.07);
+  }
+  function slimeSprinkleS(type, count){
+    const t = now();
+    const n = clamp(count || 4, 1, 8);
+    for(let i = 0; i < n; i++){
+      const tt = t + Math.random() * 0.09;
+      const hi = type === 'snow' ? 4200 : (type === 'crunch' ? 1900 + Math.random() * 1400 : 3200 + Math.random() * 2400);
+      burst(tt, { type: 'bandpass', freq: jit(hi, 0.18), q: type === 'crunch' ? 1.4 : 3.2, decay: type === 'crunch' ? 0.02 : 0.016, gain: type === 'crunch' ? 0.1 : 0.07, attack: 0.001, rate: 1.05 });
+      if((type === 'glitter' || type === 'star' || type === 'pearl') && i % 2 === 0){
+        tone(tt, { type: 'triangle', f0: 2200 + Math.random() * 1800, f1: 2600 + Math.random() * 1200, decay: 0.05, gain: 0.045, attack: 0.002 });
+      }
+    }
+  }
+  function slimeKneadS(t, mix){
+    burst(t, { type: 'bandpass', freq: jit(760), freqEnd: 360, q: 1.5, decay: 0.09, gain: 0.15, attack: 0.01 });
+    tone(t, { type: 'sine', f0: jit(175), f1: 108, bend: 0.1, decay: 0.1, gain: 0.13, attack: 0.006 });
+    slimeCrackle(t + 0.005, 3, 0.06, 0.07, mix, true);
+  }
+  function slimeBlowS(){
+    const t = now();
+    burst(t, { type: 'bandpass', freq: 320, freqEnd: 1700, q: 0.7, decay: 0.6, gain: 0.2, attack: 0.16, rate: 1.0 });
+    tone(t, { type: 'sine', f0: 170, f1: 520, bend: 0.5, decay: 0.5, gain: 0.15, attack: 0.1 });
+    tone(t + 0.12, { type: 'triangle', f0: 340, f1: 760, bend: 0.3, decay: 0.32, gain: 0.07, attack: 0.06 });
+    for(let i = 0; i < 5; i++) tone(t + 0.2 + i * 0.08, { type: 'triangle', f0: 1500 + i * 260, decay: 0.08, gain: 0.04, attack: 0.006 });
+  }
+  function slimeBalloonPopS(){
+    const t = now();
+    /* 묵직한 퍼엉~ */
+    tone(t, { type: 'sine', f0: 128, f1: 40, bend: 0.32, decay: 0.4, gain: 0.6, attack: 0.004 });
+    tone(t, { type: 'triangle', f0: 72, f1: 38, bend: 0.3, decay: 0.32, gain: 0.3, attack: 0.004 });
+    burst(t, { type: 'lowpass', freq: 950, freqEnd: 150, q: 1.4, decay: 0.36, gain: 0.5, attack: 0.003 });
+    /* 풍선 꽈앙 소리 */
+    tone(t + 0.01, { type: 'sine', f0: 520, f1: 130, bend: 0.14, decay: 0.22, gain: 0.24, attack: 0.004, vib: { rate: 34, depth: 40 } });
+    tone(t + 0.02, { type: 'sawtooth', f0: 1100, f1: 280, bend: 0.12, decay: 0.13, gain: 0.08, attack: 0.004 });
+    /* 파사삭! */
+    burst(t + 0.015, { type: 'highpass', freq: 2600, q: 0.7, decay: 0.34, gain: 0.26, attack: 0.02 });
+    for(let i = 0; i < 16; i++){
+      const tt = t + Math.random() * 0.2;
+      burst(tt, { type: 'bandpass', freq: 1400 + Math.random() * 5200, q: 1 + Math.random() * 2.2, decay: 0.015 + Math.random() * 0.045, gain: 0.16 + Math.random() * 0.16, rate: 1.2 });
+    }
+    /* 반짝이 후광 */
+    [1320, 1760, 2090, 2640, 3520].forEach(function(f, i){
+      tone(t + 0.12 + i * 0.05, { type: 'triangle', f0: f, decay: 0.12, gain: 0.055, attack: 0.004 });
+    });
+  }
+  function slimeResetS(){
+    const t = now();
+    tone(t, { type: 'sine', f0: 260, f1: 620, bend: 0.14, decay: 0.15, gain: 0.22, attack: 0.02 });
+    tone(t + 0.08, { type: 'triangle', f0: 520, f1: 900, bend: 0.1, decay: 0.14, gain: 0.1, attack: 0.01 });
+    burst(t, { type: 'bandpass', freq: 1800, q: 1.6, decay: 0.09, gain: 0.08, attack: 0.02 });
+    slimeCrackle(t + 0.02, 5, 0.1, 0.08, null, true);
+  }
+  function slimePress(d, mix){ note('slime:press'); const c = ok(); if(!c) return; slimePressS(now(), d, mix); }
+  function slimeHold(d, mix){ note('slime:hold'); const c = ok(); if(!c) return; slimeHoldS(now(), d, mix); }
+  function slimePop(size, mix){ note('slime:pop'); const c = ok(); if(!c) return; slimePopS(now(), size, mix); }
+  function slimeRub(mix){ note('slime:rub'); const c = ok(); if(!c) return; slimeRubS(now(), mix); }
+  function slimeRelease(d, mix){ note('slime:release'); const c = ok(); if(!c) return; slimeReleaseS(now(), d, mix); }
+  function slimeSprinkle(type, count){ note('slime:sprinkle:' + type); const c = ok(); if(!c) return; slimeSprinkleS(type, count); }
+  function slimeKnead(mix){ note('slime:knead'); const c = ok(); if(!c) return; slimeKneadS(now(), mix); }
+  function slimeBlow(){ note('slime:blow'); const c = ok(); if(!c) return; slimeBlowS(); }
+  function slimeBalloonPop(){ note('slime:balloonpop'); const c = ok(); if(!c) return; slimeBalloonPopS(); }
+  function slimeResetAud(){ note('slime:reset'); const c = ok(); if(!c) return; slimeResetS(); }
   function info(){
     return { hasAC: !!AC, ctx: !!ctx, ctxState: ctx ? ctx.state : null, enabled: enabled, level: level };
   }
-  return { unlock, setEnabled, setVol, keyDown, keyUp, squishPress, squishHold, squishStretch, squishRelease, rub: squishRub, starchReset: starchResetSound, waxCrack, waxBreak, waxRefill, chime, tick, info, sfx: function(){ return sfx.slice(-14); } };
+  return { unlock, setEnabled, setVol, keyDown, keyUp, squishPress, squishHold, squishStretch, squishRelease, rub: squishRub, starchReset: starchResetSound, waxCrack, waxBreak, waxRefill, chime, tick, slimePress, slimeHold, slimePop, slimeRub, slimeRelease, slimeSprinkle, slimeKnead, slimeBlow, slimeBalloonPop, slimeReset: slimeResetAud, info, sfx: function(){ return sfx.slice(-30); } };
 })();
 
 /* ============ DOM refs ============ */
@@ -1022,8 +1221,8 @@ const SKINS = {
   peach: {
     kind: 'jelly',
     phys: {
-      depthK: 290, depthC: 15, relDepthK: 195, relDepthC: 8.4,
-      stretchKd: 390, stretchCd: 24, stretchKr: 240, stretchCr: 5.6,
+      depthK: 290, depthC: 15, relDepthK: 130, relDepthC: 4.9,
+      stretchKd: 390, stretchCd: 24, stretchKr: 240, stretchCr: 5.8,
       wobK: 330, wobC: 6.8, wobKick: 1.0, holdTime: 0.5
     },
     shape: { kind: 'round', sqX: 0.085, sqY: -0.125, bulge: 0.05 },
@@ -1036,8 +1235,8 @@ const SKINS = {
   butter: {
     kind: 'butter',
     phys: {
-      depthK: 60, depthC: 13.5, relDepthK: 8.8, relDepthC: 5.9,
-      stretchKd: 130, stretchCd: 22, stretchKr: 32, stretchCr: 8.5,
+      depthK: 60, depthC: 13.5, relDepthK: 2.8, relDepthC: 3.36,
+      stretchKd: 130, stretchCd: 22, stretchKr: 5.6, stretchCr: 4.7,
       wobK: 55, wobC: 9.5, wobKick: 0.7, holdTime: 0.85
     },
     shape: { kind: 'block', sqX: 0.10, sqY: -0.14, bulge: 0.045 },
@@ -1050,8 +1249,8 @@ const SKINS = {
   cloud: {
     kind: 'cloud',
     phys: {
-      depthK: 140, depthC: 16, relDepthK: 44, relDepthC: 10.8,
-      stretchKd: 240, stretchCd: 17, stretchKr: 105, stretchCr: 7.2,
+      depthK: 140, depthC: 16, relDepthK: 8, relDepthC: 4.0,
+      stretchKd: 240, stretchCd: 17, stretchKr: 90, stretchCr: 6.0,
       wobK: 130, wobC: 8.5, wobKick: 0.85, holdTime: 0.6
     },
     shape: { kind: 'cloud', sqX: 0.13, sqY: -0.07, bulge: 0.05 },
@@ -1087,7 +1286,10 @@ const M = {
   lastFric: 0, lastStick: 0, lastPullBuzz: 0,
   lastHoldSnd: 0, lastHoldBuzz: 0, lastRubSnd: 0,
   sparks: [], ripples: [],
-  blinkUntil: 0, nextBlink: 1500, winkUntil: 0, happyUntil: 0
+  blinkUntil: 0, nextBlink: 1500, winkUntil: 0, happyUntil: 0,
+  /* 꼬집어 당기기 (pinch & pull): 잡힌 기준점은 제자리에, 손끝이 국소 부위를 뽑아 늘임 */
+  ptrs: new Map(), two: false, narrow: 0,
+  anchorX: 0, anchorY: 0, pinchD0: 1
 };
 
 /* 전분 말랑이 전용 상태 — 누른 자국·늘어난 모양이 손을 떼도 그대로 남는다 */
@@ -1303,7 +1505,7 @@ function starchReset(play){
   const fromD = starchCopyD();
   const fromLobes = ST.lobes.map(function(l){ return { ang: l.ang, len: l.len, width: l.width }; });
   const fromDents = ST.dents.map(function(d){ return { x: d.x, y: d.y, size: d.size, depth: d.depth }; });
-  ST.resetAnim = { t: 0, dur: 0.44, fromD: fromD, fromLobes: fromLobes, fromDents: fromDents };
+  ST.resetAnim = { t: 0, dur: 0.9, fromD: fromD, fromLobes: fromLobes, fromDents: fromDents };
   if(play){
     Snd.starchReset();
     Haptic.starchReset();
@@ -1569,36 +1771,97 @@ function updateStarch(dt, now){
 }
 
 function malDown(e){
-  if(M.down) return;
+  if(M.down && !M.ptrs.size) return;
   e.preventDefault();
   const p = stagePos(e), x = p[0], y = p[1];
   const c = malCenter(), cx = c[0], cy = c[1];
-  const d = Math.hypot(x - cx, y - cy);
-  if(d > R * 1.3) return;
-  M.down = true; M.pid = e.pointerId;
-  M.startX = x; M.startY = y; M.tx = 0; M.ty = 0;
-  M.plx = x - cx; M.ply = y - cy;
-  M.hold = 0; M.rubX = x; M.rubY = y;
-  M.lastHoldSnd = 0; M.lastHoldBuzz = 0; M.lastRubSnd = 0;
-  M.depthV += state.skin === 'butter' ? 1.1 : 1.7;
-  try{ stageEl.setPointerCapture(e.pointerId); }catch(_){}
-  Snd.squishPress(state.skin);
-  Haptic.startHold(state.skin);
-  M.ripples.push({ x: x, y: y, t: 0 });
-  const words = state.skin === 'butter' ? ['폭신~', '꾹꾹', '포근', '말랑!']
-    : (state.skin === 'cloud' ? ['퐁~', '몽글', '보송', '폭신!'] : ['말랑말랑', '쫀득', '말랑!', '말캉']);
-  addSticker(pick(words), x + (Math.random() * 16 - 8), y - 24, { size: 20 });
+  if(M.ptrs.has(e.pointerId)) return;
+  if(!M.down){
+    const d = Math.hypot(x - cx, y - cy);
+    if(d > R * 1.3) return;
+    M.down = true; M.pid = e.pointerId; M.two = false; M.narrow = 0;
+    M.ptrs.clear(); M.ptrs.set(e.pointerId, { x: x, y: y });
+    M.startX = x; M.startY = y; M.tx = 0; M.ty = 0;
+    M.anchorX = x; M.anchorY = y;
+    M.plx = x - cx; M.ply = y - cy;
+    M.hold = 0; M.rubX = x; M.rubY = y;
+    M.lastHoldSnd = 0; M.lastHoldBuzz = 0; M.lastRubSnd = 0;
+    M.depthV += state.skin === 'butter' ? 1.1 : 1.7;
+    try{ stageEl.setPointerCapture(e.pointerId); }catch(_){}
+    Snd.squishPress(state.skin);
+    Haptic.startHold(state.skin);
+    M.ripples.push({ x: x, y: y, t: 0 });
+    const words = state.skin === 'butter' ? ['폭신~', '꾹꾹', '포근', '말랑!']
+      : (state.skin === 'cloud' ? ['퐁~', '몽글', '보송', '폭신!'] : ['말랑말랑', '쫀득', '말랑!', '말캉']);
+    addSticker(pick(words), x + (Math.random() * 16 - 8), y - 24, { size: 20 });
+    return;
+  }
+  /* 두 번째 손가락: 한 부위를 꼬집어 잡고 당기는 두 손가락 핀치 */
+  if(M.ptrs.size === 1 && !M.two){
+    M.ptrs.set(e.pointerId, { x: x, y: y });
+    M.two = true;
+    const pts = Array.from(M.ptrs.values());
+    const mx = (pts[0].x + pts[1].x) / 2, my = (pts[0].y + pts[1].y) / 2;
+    M.anchorX = mx; M.anchorY = my;
+    M.tx = 0; M.ty = 0;
+    M.plx = mx - cx; M.ply = my - cy;
+    M.pinchD0 = Math.max(1, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y));
+    M.narrow = 0;
+    try{ stageEl.setPointerCapture(e.pointerId); }catch(_){}
+    Snd.squishStretch(state.skin, 0.4);
+    Haptic.pull(state.skin);
+    addSticker(pick(['꼬집!', '두 손가락!', '집어서 쭈욱!']), mx, my - 24, { size: 19 });
+  }
+}
+function malClampPull(tx, ty){
+  /* 잡아당긴 끝이 무대 밖으로 나가지 않도록 */
+  const pad = 14;
+  if(M.anchorX + tx > W - pad) tx = W - pad - M.anchorX;
+  if(M.anchorX + tx < pad) tx = pad - M.anchorX;
+  if(M.anchorY + ty > H - pad) ty = H - pad - M.anchorY;
+  if(M.anchorY + ty < pad) ty = pad - M.anchorY;
+  return [tx, ty];
 }
 function malMove(e){
-  if(!M.down || e.pointerId !== M.pid) return;
+  if(!M.ptrs.has(e.pointerId)) return;
   const p = stagePos(e), x = p[0], y = p[1];
+  const rec = M.ptrs.get(e.pointerId); rec.x = x; rec.y = y;
   const c = malCenter(), cx = c[0], cy = c[1];
+  const now = performance.now();
+  if(M.two){
+    const pts = Array.from(M.ptrs.values());
+    if(pts.length < 2) return;
+    const mx = (pts[0].x + pts[1].x) / 2, my = (pts[0].y + pts[1].y) / 2;
+    M.plx = mx - cx; M.ply = my - cy;
+    let tx = mx - M.anchorX, ty = my - M.anchorY;
+    const L = Math.hypot(tx, ty), maxL = R * 1.3;
+    if(L > maxL){ tx *= maxL / L; ty *= maxL / L; }
+    const cl = malClampPull(tx, ty); tx = cl[0]; ty = cl[1];
+    M.tx = tx; M.ty = ty;
+    const dNow = Math.max(1, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y));
+    M.narrow = clamp(1 - dNow / M.pinchD0, 0, 0.85);
+    const curL = Math.hypot(tx, ty);
+    if(curL > R * 0.16 && now - M.lastFric > 75){
+      M.lastFric = now;
+      Snd.squishStretch(state.skin, Math.min(1, curL / (R * 1.05)));
+    }
+    if(curL > R * 0.42 && now - M.lastPullBuzz > 320){
+      M.lastPullBuzz = now;
+      Haptic.pull(state.skin);
+    }
+    if(curL > R * 0.45 && now - M.lastStick > 460){
+      M.lastStick = now;
+      addSticker(pick(['쭈~욱', '쭈욱', '늘어~', '쭈우욱']), mx + (Math.random() * 16 - 8), my - 22, { size: 19 });
+    }
+    return;
+  }
+  if(e.pointerId !== M.pid) return;
   M.plx = x - cx; M.ply = y - cy;
   let tx = x - M.startX, ty = y - M.startY;
-  const L = Math.hypot(tx, ty), maxL = R * 1.12;
+  const L = Math.hypot(tx, ty), maxL = R * 1.3;
   if(L > maxL){ tx *= maxL / L; ty *= maxL / L; }
+  const cl = malClampPull(tx, ty); tx = cl[0]; ty = cl[1];
   M.tx = tx; M.ty = ty;
-  const now = performance.now();
   const curL = Math.hypot(tx, ty);
   /* 제자리에서 살짝 비비면 자국이 손가락을 따라 움직임 */
   const moved = Math.hypot(x - M.rubX, y - M.rubY);
@@ -1623,8 +1886,32 @@ function malMove(e){
   }
 }
 function malUp(e, cancel){
-  if(!M.down || e.pointerId !== M.pid) return;
-  M.down = false; M.pid = null; M.tx = 0; M.ty = 0;
+  if(!M.ptrs.has(e.pointerId)) return;
+  M.ptrs.delete(e.pointerId);
+  if(M.two){
+    /* 핀치 중 한 손가락을 떼면 늘어난 부위가 천천히 되돌아감 */
+    M.ptrs.clear();
+    const L = Math.hypot(M.dx, M.dy);
+    const st = Math.min(1, L / (R * 1.05));
+    const dpt = clamp(M.depth, 0, 1.2);
+    const sk = SKINS[state.skin];
+    M.two = false; M.down = false; M.pid = null; M.tx = 0; M.ty = 0; M.narrow = 0;
+    M.wobV += (st > 0.12 ? -1 : 1) * (5 + 13 * st) * sk.phys.wobKick;
+    if(cancel) return;
+    Snd.squishRelease(state.skin, st, dpt);
+    Haptic.snap(state.skin);
+    const c = malCenter(), cx = c[0], cy = c[1];
+    malSparks(cx + M.dx * 0.55, cy + M.dy * 0.55, Math.round(4 + st * 5 + dpt * 3), 0.7 + st * 0.8);
+    M.ripples.push({ x: cx + M.dx, y: cy + M.dy, t: 0 });
+    if(dpt > 0.22 || st > 0.3){ const tn = performance.now(); M.winkUntil = tn + 240; M.happyUntil = tn + 520; }
+    const words = st > 0.38 ? ['뽁!', '뽀잉~', '통통!']
+      : (state.skin === 'butter' ? ['스윽~', '폭신!', '뽁!']
+      : (state.skin === 'cloud' ? ['퐁!', '슈욱~', '뽁!'] : ['뽁!', '말캉!', '뽁뽁']));
+    addSticker(pick(words), cx + M.dx + (Math.random() * 20 - 10), cy - R * 0.55, { size: 24 + st * 8 + dpt * 3, color: '#ff4d8d' });
+    return;
+  }
+  if(e.pointerId !== M.pid) return;
+  M.down = false; M.pid = null; M.tx = 0; M.ty = 0; M.narrow = 0;
   const c = malCenter(), cx = c[0], cy = c[1];
   const L = Math.hypot(M.dx, M.dy);
   const st = Math.min(1, L / (R * 1.05));
@@ -1669,7 +1956,7 @@ function updateMalang(dt, now){
   }
   if(M.down) M.hold += dt;
   const L = Math.hypot(M.dx, M.dy), s = Math.min(1, L / (R * 1.1));
-  const holdTarget = M.down ? Math.pow(Math.min(1, M.hold / ph.holdTime), 0.62) * (1 - 0.45 * s) : 0;
+  const holdTarget = (M.down && !M.two) ? Math.pow(Math.min(1, M.hold / ph.holdTime), 0.62) * (1 - 0.62 * s) : 0;
   const dK = M.down ? ph.depthK : ph.relDepthK;
   const dC = M.down ? ph.depthC : ph.relDepthC;
   for(let i = 0; i < 2; i++){
@@ -1677,7 +1964,7 @@ function updateMalang(dt, now){
     M.wobV += (-ph.wobK * M.wob - ph.wobC * M.wobV) * h; M.wob += M.wobV * h;
   }
   /* 꾹꾹이: 누르고 있는 동안 깊어지며 쫀득한 압박 소리 + 진동 */
-  if(M.down){
+  if(M.down && !M.two){
     const dnow = clamp(M.depth, 0, 1);
     if(dnow > 0.10 && M.hold < 2.2 && now - M.lastHoldSnd > (state.skin === 'butter' ? 360 : 290)){
       M.lastHoldSnd = now;
@@ -2339,6 +2626,89 @@ function drawStarch(now){
   cg.globalAlpha = 1;
 }
 
+/* 꼬집어 당긴 목(neck): 집힌 자리 주름 · 능선 음영 · 쫀득한 하이라이트 */
+function drawPinchNeck(c, sk, R, tipAng, baseR, tipx, tipy, ax, ay, s, wG, squeeze){
+  const nx = tipx - ax, ny = tipy - ay;
+  const nlen = Math.hypot(nx, ny);
+  if(nlen < 2) return;
+  const nxu = nx / nlen, nyu = ny / nlen;
+  const npx = -nyu, npy = nxu;
+  const neckW = Math.max(R * 0.06, nlen * Math.tan(wG) * 0.8);
+  const pinchK = clamp(s * 1.15, 0, 1);
+  const axis = Math.atan2(nyu, nxu);
+
+  /* 1) 잡아당겨 솟은 주먹/원뿔 목의 밝은 바탕 */
+  c.save();
+  c.translate((ax + tipx) / 2, (ay + tipy) / 2);
+  c.rotate(axis);
+  const halfL = nlen * 0.62;
+  const halfW = Math.max(R * 0.055, neckW * 0.55);
+  const gt = c.createRadialGradient(-nlen * 0.08, 0, 0, 0, 0, halfL);
+  gt.addColorStop(0, 'rgba(255,255,255,' + (0.34 * pinchK).toFixed(3) + ')');
+  gt.addColorStop(0.55, 'rgba(255,255,255,' + (0.16 * pinchK).toFixed(3) + ')');
+  gt.addColorStop(1, 'rgba(255,255,255,0)');
+  c.scale(1, halfW / Math.max(1, halfL));
+  c.fillStyle = gt;
+  c.beginPath(); c.arc(0, 0, halfL, 0, Math.PI * 2); c.fill();
+  c.restore();
+
+  /* 2) 목 양 가장자리를 따라 흐르는 능선 그림자 */
+  for(let side = -1; side <= 1; side += 2){
+    for(let k = 0; k < 2; k++){
+      c.strokeStyle = 'rgba(' + sk.dent.dark + ',' + ((0.20 - 0.06 * k) * pinchK).toFixed(3) + ')';
+      c.lineWidth = neckW * (0.62 - 0.18 * k);
+      c.lineCap = 'round';
+      const off = side * neckW * 0.54;
+      c.beginPath();
+      c.moveTo(ax + npx * off + nxu * nlen * 0.10, ay + npy * off + nyu * nlen * 0.10);
+      c.quadraticCurveTo(ax + npx * off * 0.86 + nxu * nlen * 0.55, ay + npy * off * 0.86 + nyu * nlen * 0.55,
+                         tipx + npx * off * 0.22 - nxu * nlen * 0.06, tipy + npy * off * 0.22 - nyu * nlen * 0.06);
+      c.stroke();
+    }
+  }
+
+  /* 3) 꼬집힌 밑동에서 끝까지 이어지는 쫀득한 광택 능선 */
+  c.save();
+  const gl = c.createLinearGradient(ax, ay, tipx, tipy);
+  gl.addColorStop(0, 'rgba(255,255,255,.10)');
+  gl.addColorStop(0.30, 'rgba(255,255,255,' + (0.55 + 0.3 * pinchK).toFixed(3) + ')');
+  gl.addColorStop(0.82, 'rgba(255,255,255,.95)');
+  gl.addColorStop(1, 'rgba(255,255,255,.6)');
+  c.strokeStyle = gl;
+  c.lineWidth = Math.max(1.8, neckW * 0.22);
+  c.lineCap = 'round';
+  c.beginPath();
+  c.moveTo(ax + nxu * nlen * 0.06, ay + nyu * nlen * 0.06);
+  c.quadraticCurveTo(ax + nxu * nlen * 0.55 - npx * neckW * 0.08, ay + nyu * nlen * 0.55 - npy * neckW * 0.08,
+                     tipx - nxu * nlen * 0.08, tipy - nyu * nlen * 0.08);
+  c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.92)';
+  c.beginPath();
+  c.arc(tipx - nxu * nlen * 0.14, tipy - nyu * nlen * 0.14, Math.max(1.8, R * 0.035), 0, Math.PI * 2);
+  c.fill();
+  c.restore();
+
+  /* 4) 꼬집혀 피부가 모여드는 밑동 주름 호 */
+  c.save();
+  c.lineCap = 'round';
+  for(let side = -1; side <= 1; side += 2){
+    c.strokeStyle = 'rgba(' + sk.dent.dark + ',' + (0.26 + 0.14 * squeeze).toFixed(3) + ')';
+    c.lineWidth = Math.max(1.5, R * (0.026 - 0.005 * squeeze));
+    const ra = R * (0.21 + 0.05 * pinchK);
+    c.beginPath();
+    if(side > 0) c.arc(ax, ay, ra, axis - 1.95, axis - 0.52);
+    else c.arc(ax, ay, ra, axis + 0.52, axis + 1.95);
+    c.stroke();
+  }
+  /* 꼬집힌 끝부분의 살짝 오목한 주름 */
+  c.strokeStyle = 'rgba(' + sk.dent.dark + ',' + (0.24 * pinchK).toFixed(3) + ')';
+  c.lineWidth = Math.max(1.2, R * 0.02);
+  c.beginPath();
+  c.arc(tipx - nxu * nlen * 0.16, tipy - nyu * nlen * 0.16, R * 0.13, axis - 0.95, axis + 0.95);
+  c.stroke();
+  c.restore();
+}
+
 let path = null;
 function drawMalang(now){
   cg.clearRect(0, 0, W, H);
@@ -2348,20 +2718,24 @@ function drawMalang(now){
   let L = Math.hypot(dx, dy);
   if(L > R * 1.32){ dx *= R * 1.32 / L; dy *= R * 1.32 / L; L = R * 1.32; }
   const s = Math.min(1, L / (R * 1.1));
-  const ang = Math.atan2(dy, dx) * clamp(L / (R * 0.34), 0, 1);
   const depth = clamp(M.depth, -0.5, 1.5);
   const dp = clamp(depth, 0, 1);
   const wob = clamp(M.wob, -1.7, 1.7);
-  const ca = Math.cos(ang), sa = Math.sin(ang);
-  let lx = M.plx * ca + M.ply * sa;
-  let ly = -M.plx * sa + M.ply * ca;
+  const lx = M.plx, ly = M.ply;
   const shape = sk.shape;
   const isBlock = shape.kind === 'block';
 
+  /* 꼬집어 당기기: 잡힌 기준점(anchor)은 제자리, 손끝(tip)이 부위를 뽑아 늘임 */
+  const ax = (M.anchorX || 0) - cx, ay = (M.anchorY || 0) - cy;
+  const tipx = ax + dx, tipy = ay + dy;
+  const dTip = Math.hypot(tipx, tipy);
+  const tipAng = dTip > 0.01 ? Math.atan2(tipy, tipx) : 0;
+  const pullOn = L > 0.5 && dTip > 0.5;
+
   /* ground shadow (drops closer/darker when squashed) */
-  const shW = R * (1.16 + s * 0.48 + 0.10 * dp);
+  const shW = R * (1.16 + s * 0.22 + 0.10 * dp);
   cg.save();
-  cg.translate(cx + dx * 0.3, cy + R * (isBlock ? 1.26 : 1.14) + Math.max(0, dy) * 0.1);
+  cg.translate(cx, cy + R * (isBlock ? 1.26 : 1.14) + Math.max(0, dy) * 0.06);
   cg.scale(1, 0.26);
   const sg = cg.createRadialGradient(0, 0, 0, 0, 0, shW);
   sg.addColorStop(0, sk.shadow + (0.32 + 0.18 * dp).toFixed(3) + ')');
@@ -2377,38 +2751,49 @@ function drawMalang(now){
   cg.restore();
 
   const br = 1 + 0.010 * Math.sin(now / 1400);
-  const rx = R * br * (1 + shape.sqX * depth + 0.13 * s + 0.09 * wob);
-  const ry = R * br * (1 + shape.sqY * depth - 0.20 * s - 0.09 * wob);
+  const rx = R * br * (1 + shape.sqX * depth - 0.045 * s + 0.09 * wob);
+  const ry = R * br * (1 + shape.sqY * depth - 0.055 * s - 0.09 * wob);
 
   const fr = Math.hypot(lx, ly);
   const fth = Math.atan2(ly, lx);
   const edgeK = clamp((fr / (R * 0.95) - 0.25) / 0.7, 0, 1);
 
-  /* silhouette: skin base shape + pull/stretch + press squash & flesh bulge */
-  const N = 96;
+  /* 손끝 방향의 몸통 가장자리 반지름 (목이 시작되는 자리) */
+  const uTip = unitOutline(tipAng, sk);
+  const baseRtip = Math.hypot(rx * uTip * Math.cos(tipAng), ry * uTip * Math.sin(tipAng));
+  const lobeAmp = pullOn ? Math.max(0, dTip * 0.99 - baseRtip, L * 0.5) : 0;   /* px */
+  const squeeze = clamp((M.narrow || 0) + (M.two ? 0.35 : 0), 0, 1);
+  const widthG = pullOn ? clamp((0.32 - 0.22 * s) * (1 - 0.38 * squeeze), 0.06, 0.34) : 0.4;
+
+  /* silhouette: skin base shape + narrow pinch-pulled neck toward the fingertip */
+  const N = 112;
   path = new Path2D();
   for(let i = 0; i <= N; i++){
     const th = i / N * Math.PI * 2;
     const co = Math.cos(th), si = Math.sin(th);
     const u = unitOutline(th, sk);
-    const front = Math.max(0, co);
-    const ext = rx * u + L * 0.98 * Math.pow(front, 1.45);
-    const taper = 1 - 0.30 * s * Math.pow(front, 2.2);
+    const bx0 = rx * u * co, by0 = ry * u * si;
     let mod = 1;
     if(dp > 0.005){
       const dth = angDiff(th, fth);
       const near = Math.exp(-(dth * dth) / (2 * 0.55 * 0.55));
       mod += dp * shape.bulge * (1 - near) - dp * edgeK * 0.18 * near;
     }
-    const x = ext * mod * co;
-    const y = ry * mod * taper * si;
+    let x = bx0 * mod, y = by0 * mod;
+    if(lobeAmp > 0.001){
+      const dth = angDiff(th, tipAng);
+      const g = Math.exp(-(dth * dth) / (2 * widthG * widthG));
+      if(g > 0.0002){
+        const r0 = Math.hypot(x, y);
+        if(r0 > 0.5){ const k = (r0 + lobeAmp * g) / r0; x *= k; y *= k; }
+      }
+    }
     if(i === 0) path.moveTo(x, y); else path.lineTo(x, y);
   }
   path.closePath();
 
   cg.save();
   cg.translate(cx, cy);
-  if(L > 0.01) cg.rotate(ang);
   cg.rotate(wob * 0.03);
 
   let ty = 0, thick = 0;
@@ -2424,12 +2809,16 @@ function drawMalang(now){
   cg.save();
   cg.clip(path);
   const dly = ly - ty;
+  const sFace = clamp(s, 0, 0.9);
   if(state.skin === 'butter'){
-    drawButterTop(cg, sk, R, depth, dp, L, s, now, lx, dly);
+    drawButterTop(cg, sk, R, depth, dp, 0, sFace, now, lx, dly);
   } else if(state.skin === 'cloud'){
-    drawCloudBody(cg, sk, R, depth, dp, L, s, now, lx, dly);
+    drawCloudBody(cg, sk, R, depth, dp, 0, sFace, now, lx, dly);
   } else {
-    drawPeachBody(cg, sk, R, depth, dp, L, s, now, lx, dly);
+    drawPeachBody(cg, sk, R, depth, dp, 0, sFace, now, lx, dly);
+  }
+  if(pullOn && lobeAmp > 0.5){
+    drawPinchNeck(cg, sk, R, tipAng, baseRtip, tipx, tipy - ty, ax, ay - ty, s, widthG, squeeze);
   }
   cg.restore(); /* unclip */
 
@@ -2940,6 +3329,1066 @@ function drawWax(now){
 }
 
 /* ============================================================
+   SLIME — 투명 젤리 슬라임 · 뽀드득 포크 · 바풍 · 가루 뿌리고 반죽
+   ============================================================ */
+const SLIME_COLORS = {
+  mint: {
+    name: '민트', css: '#7fe3d0',
+    stops: [[0, '#f4fffb'], [0.3, '#c9fbef'], [0.62, '#8eead7'], [0.86, '#66d5c8'], [1, '#48bebc']],
+    deep: '#2c9894', rim: 'rgba(40,150,146,.34)', rimSoft: 'rgba(40,150,146,.12)',
+    dent: { size: 0.34, dark: '30,124,120', rim: 0.66 },
+    ink: '#1c5a61', blushRGB: '255,146,170', tongue: '#ff9db4',
+    spark: ['#ffffff', '#b9fff0', '#ffe58a'], shadow: 'rgba(40,132,122,',
+    outline: 'rgba(255,255,255,.82)'
+  },
+  lavender: {
+    name: '라벤더', css: '#b9a4ff',
+    stops: [[0, '#faf6ff'], [0.3, '#e4d8ff'], [0.62, '#c0a9ff'], [0.86, '#a389f7'], [1, '#8a70e6']],
+    deep: '#6f55c8', rim: 'rgba(100,72,200,.34)', rimSoft: 'rgba(100,72,200,.12)',
+    dent: { size: 0.34, dark: '86,62,160', rim: 0.66 },
+    ink: '#422e7a', blushRGB: '255,150,196', tongue: '#ff9fc4',
+    spark: ['#ffffff', '#d9ccff', '#ffe58a'], shadow: 'rgba(96,74,170,',
+    outline: 'rgba(255,255,255,.82)'
+  },
+  peach: {
+    name: '피치', css: '#ffb08c',
+    stops: [[0, '#fff8f1'], [0.3, '#ffe3cf'], [0.62, '#ffbf9e'], [0.86, '#ff9f88'], [1, '#f68080']],
+    deep: '#d5615c', rim: 'rgba(220,100,88,.32)', rimSoft: 'rgba(220,100,88,.11)',
+    dent: { size: 0.34, dark: '178,76,66', rim: 0.64 },
+    ink: '#6a2f36', blushRGB: '255,120,120', tongue: '#ff93a4',
+    spark: ['#ffffff', '#ffd9b8', '#ffb3c7'], shadow: 'rgba(170,80,66,',
+    outline: 'rgba(255,255,255,.82)'
+  }
+};
+const SLIME_COLOR_ORDER = ['mint', 'lavender', 'peach'];
+const POWDERS = {
+  glitter: { ico: '✨', label: '글리터', full: '글리터 반짝이', color: '#ffcf4d' },
+  pearl:   { ico: '🫧', label: '오로라펄', full: '오로라 펄', color: '#8fc7ff' },
+  snow:    { ico: '❄️', label: '눈꽃', full: '눈꽃 가루 스노우', color: '#9fd8ff' },
+  star:    { ico: '🌟', label: '별파츠', full: '별 파츠', color: '#ffb45c' },
+  crunch:  { ico: '🍬', label: '크런치', full: '크런치 비즈', color: '#ff8fc0' }
+};
+const POWDER_KEYS = ['glitter', 'pearl', 'snow', 'star', 'crunch'];
+const STAR_POWDER_COLORS = ['#ffe066', '#ff8fc0', '#8fd3ff', '#c3a6ff', '#ffffff'];
+const BEAD_COLORS = ['#ff8fb5', '#ffd166', '#7fe3d0', '#8fc7ff', '#c3a6ff', '#ffb078'];
+const SLIME_MIX_ANNOUNCE = {
+  glitter: ['✨ 반짝반짝 글리터!', '#c98a00'],
+  pearl: ['🫧 오로라 반짝!', '#5b8ee0'],
+  snow: ['❄️ 폭신 클라우드!', '#4f86c8'],
+  star: ['🌟 별가루 슬라임!', '#d97a1e'],
+  crunch: ['🍬 바삭 크런치!', '#d84f8e']
+};
+
+const SL = {
+  color: state.slimeColor,
+  selected: '',
+  mix: { glitter: 0, pearl: 0, snow: 0, star: 0, crunch: 0 },
+  announced: { glitter: false, pearl: false, snow: false, star: false, crunch: false },
+  grains: [],
+  dents: [],
+  live: { active: false, x: 0, y: 0, depth: 0.42, size: 0.27 },
+  bubbles: [],
+  pointers: new Map(),
+  gesture: null,
+  pull: { len: 0, target: 0 },
+  wob: 0, wobV: 0,
+  balloon: { state: 'idle', grow: 0, t: 0, popT: 0, wob: 0, wobV: 0, flash: 0 },
+  shards: [], flyBubbles: [], sparks: [], rings: [],
+  lastHoldSnd: 0, lastHoldBuzz: 0, lastSprinkleSnd: 0, lastStick: 0, nextBubbleAt: 0,
+  lastTap: { t: -1e9, x: 0, y: 0 },
+  stats: { pops: 0, balloonPops: 0, sprinkles: 0, kneads: 0, absorbed: 0, blows: 0, resets: 0 }
+};
+
+const SLIME_SEEDS = (function(){
+  const rnd = mulberry32(20261230);
+  const bubbles = [], glitter = [], stars = [], beads = [], snowflakes = [], pearls = [];
+  for(let i = 0; i < 14; i++){ const p = diskPoint(rnd, 0.78); bubbles.push({ x: p[0], y: p[1], r: 0.03 + rnd() * 0.05, ph: rnd() * 6.28 }); }
+  for(let i = 0; i < 46; i++){ const p = diskPoint(rnd, 0.86); glitter.push({ x: p[0], y: p[1], r: 0.028 + rnd() * 0.04, ph: rnd() * 6.28, sp: 0.6 + rnd() * 0.9 }); }
+  for(let i = 0; i < 30; i++){ const p = diskPoint(rnd, 0.84); stars.push({ x: p[0], y: p[1], r: 0.045 + rnd() * 0.04, a: rnd() * 6.28, c: Math.floor(rnd() * 5) }); }
+  for(let i = 0; i < 42; i++){ const p = diskPoint(rnd, 0.86); beads.push({ x: p[0], y: p[1], r: 0.024 + rnd() * 0.018, c: Math.floor(rnd() * 6) }); }
+  for(let i = 0; i < 40; i++){ const p = diskPoint(rnd, 0.86); snowflakes.push({ x: p[0], y: p[1], r: 0.02 + rnd() * 0.035, ph: rnd() * 6.28 }); }
+  for(let i = 0; i < 10; i++){ const p = diskPoint(rnd, 0.62); pearls.push({ x: p[0], y: p[1], r: 0.16 + rnd() * 0.16, ph: rnd() * 6.28 }); }
+  return { bubbles: bubbles, glitter: glitter, stars: stars, beads: beads, snowflakes: snowflakes, pearls: pearls };
+})();
+
+function slimeRGBA(hex, a){
+  const n = parseInt(hex.slice(1), 16);
+  return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+}
+function slimeStar5(c, x, y, R0, r0, rot){
+  c.beginPath();
+  for(let i = 0; i < 10; i++){
+    const rad = (i % 2 === 0) ? R0 : r0;
+    const a = (rot || 0) + i * Math.PI / 5 - Math.PI / 2;
+    const px = x + Math.cos(a) * rad, py = y + Math.sin(a) * rad;
+    if(i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+  }
+  c.closePath();
+}
+function slimeCenter(){ return [W / 2, H * 0.47]; }
+function slimeRadius(){ return Math.max(46, Math.min(W * 0.33, H * 0.33, 132)); }
+function slimeBalloonMax(){ return Math.max(60, Math.min(W * 0.47, H * 0.47, 205)); }
+function slimeEaseBack(x){
+  const c1 = 1.70158, c3 = c1 + 1;
+  return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+}
+
+/* ---------- grains: 뿌리기 / 반죽 흡수 ---------- */
+function slimeGrainCap(){
+  if(SL.grains.length > 300){
+    for(let i = 0; i < SL.grains.length && SL.grains.length > 280; i++){
+      if(SL.grains[i].state === 'top'){ SL.grains.splice(i, 1); i--; }
+    }
+    if(SL.grains.length > 340) SL.grains.splice(0, SL.grains.length - 340);
+  }
+}
+function slimeSprinkleAt(lx, ly, n, type){
+  type = type || SL.selected;
+  if(!type) return 0;
+  const cnt = n || 4;
+  for(let i = 0; i < cnt; i++){
+    let ax = lx + (Math.random() - 0.5) * 0.30, ay = ly + (Math.random() - 0.5) * 0.30;
+    const rr = Math.hypot(ax, ay);
+    if(rr > 0.9){ const k = 0.9 / rr; ax *= k; ay *= k; }
+    SL.grains.push({ type: type, x: ax, y: ay, state: 'fall', t: -(Math.random() * 0.08), dur: 0.2 + Math.random() * 0.14, r: 0.6 + Math.random() * 0.7, a: Math.random() * 6.28, c: Math.floor(Math.random() * 6) });
+  }
+  SL.stats.sprinkles++;
+  slimeGrainCap();
+  return cnt;
+}
+function slimeAbsorb(lx, ly, rad){
+  let n = 0;
+  const byType = {};
+  for(let i = 0; i < SL.grains.length; i++){
+    const g = SL.grains[i];
+    if(g.state !== 'top') continue;
+    const dx = g.x - lx, dy = g.y - ly;
+    if(dx * dx + dy * dy <= rad * rad){
+      g.state = 'in'; g.t = 0; n++;
+      byType[g.type] = (byType[g.type] || 0) + 1;
+    }
+  }
+  if(n > 0){
+    SL.stats.absorbed += n;
+    for(const k in byType){
+      const before = SL.mix[k];
+      SL.mix[k] = Math.min(1, before + 0.065 * byType[k]);
+      if(!SL.announced[k] && before < 0.6 && SL.mix[k] >= 0.6){
+        SL.announced[k] = true;
+        slimeAnnounceMix(k);
+      }
+    }
+  }
+  return n;
+}
+function slimeAnnounceMix(k){
+  const c = slimeCenter();
+  const a = SLIME_MIX_ANNOUNCE[k];
+  addSticker(a[0], c[0], c[1] - slimeRadius() * 0.9, { size: 23, color: a[1], rise: 100 });
+  Snd.chime();
+  domSparks(c[0], c[1] - slimeRadius() * 0.5, 8, ['#ffffff', '#ffe27a', '#b9d4ff']);
+}
+
+/* ---------- bubbles / rings / sparks ---------- */
+function slimeSpawnBubble(lx, ly, maxR, dur){
+  let x = lx, y = ly;
+  const rr = Math.hypot(x, y);
+  if(rr > 0.78){ const k = 0.78 / rr; x *= k; y *= k; }
+  SL.bubbles.push({ x: x, y: y, maxR: maxR, rr: 0, size: clamp(maxR / 0.1, 0.5, 1.5), state: 'grow', t: 0, dur: dur || (0.2 + Math.random() * 0.14), ph: Math.random() * 6.28 });
+  if(SL.bubbles.length > 24) SL.bubbles.shift();
+}
+function slimeRing(x, y, rad){
+  SL.rings.push({ x: x, y: y, t: 0, dur: 0.42, r0: rad * 0.35, r1: rad * 1.5 });
+  if(SL.rings.length > 12) SL.rings.shift();
+}
+function slimeBurstSparks(x, y, n, mix){
+  const sk = SLIME_COLORS[SL.color];
+  const cols = sk.spark;
+  for(let i = 0; i < n; i++){
+    const a = Math.random() * Math.PI * 2, sp = 40 + Math.random() * 150;
+    SL.sparks.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60, g: 320, life: 0.4 + Math.random() * 0.3, max: 0.7, size: 4 + Math.random() * 6, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 6, color: cols[Math.floor(Math.random() * cols.length)] });
+  }
+  if(SL.sparks.length > 130) SL.sparks.splice(0, SL.sparks.length - 130);
+}
+
+/* ---------- 바풍 (바닥 풍선) ---------- */
+function slimeBlowBalloon(){
+  const B = SL.balloon;
+  if(B.state !== 'idle') return;
+  B.state = 'inflating'; B.grow = 0; B.t = 0; B.popT = 0;
+  SL.stats.blows++;
+  SL.gesture = null;
+  SL.live.active = false;
+  Snd.slimeBlow(); Haptic.slimeBlow();
+  SL.wobV += 5;
+  const c = slimeCenter();
+  addSticker('바풍~!', c[0], c[1] - slimeRadius() * 0.7, { size: 26, color: '#3d7fd9', rise: 92 });
+  slimeUpdatePanel();
+  slimeUpdateHint();
+}
+function slimePopBalloon(x, y){
+  const B = SL.balloon;
+  if(B.state !== 'ready' && !(B.state === 'inflating' && B.grow > 0.45)) return;
+  B.state = 'popping'; B.popT = 0; B.grow = 0;
+  SL.stats.balloonPops++;
+  const c = slimeCenter();
+  const Rb = slimeBalloonMax();
+  Snd.slimeBalloonPop(); Haptic.slimePopBalloon();
+  B.flash = 1;
+  B.wobV += 9;
+  SL.wobV += 10;
+  const now = performance.now();
+  M.winkUntil = now + 260; M.happyUntil = now + 620;
+  for(let i = 0; i < 18; i++){
+    const a = (i / 18) * Math.PI * 2 + Math.random() * 0.4;
+    const sp = Rb * (1.1 + Math.random() * 1.8);
+    SL.shards.push({ x: x + Math.cos(a) * Rb * 0.2, y: y + Math.sin(a) * Rb * 0.2, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - Rb * 0.6, rot: a, vr: (Math.random() - 0.5) * 8, r: Rb * (0.10 + Math.random() * 0.12), hue: Math.floor(Math.random() * 360), life: 0.55 + Math.random() * 0.35, max: 0.9 });
+  }
+  for(let i = 0; i < 22; i++){
+    const a = Math.random() * Math.PI * 2, sp = Rb * (0.6 + Math.random() * 2.0);
+    SL.flyBubbles.push({ x: x + (Math.random() - 0.5) * Rb * 0.5, y: y + (Math.random() - 0.5) * Rb * 0.5, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - Rb * 0.5, r: 5 + Math.random() * 13, hue: Math.floor(Math.random() * 360), life: 0.6 + Math.random() * 0.4, max: 1.0 });
+  }
+  for(let i = 0; i < 30; i++){
+    const a = Math.random() * Math.PI * 2, sp = 90 + Math.random() * 330;
+    SL.sparks.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 90, g: 300, life: 0.5 + Math.random() * 0.4, max: 0.9, size: 6 + Math.random() * 10, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 7, color: pick(['#ffffff', '#ffd9f0', '#c9f7ff', '#fff2a8', '#d9ccff', '#b9fff0']) });
+  }
+  SL.rings.push({ x: x, y: y, t: 0, dur: 0.55, r0: Rb * 0.2, r1: Rb * 1.5 });
+  SL.rings.push({ x: c[0], y: c[1], t: -0.08, dur: 0.6, r0: Rb * 0.3, r1: Rb * 1.8 });
+  domSparks(x, y, 18, ['#ffffff', '#ffd9f0', '#c9f7ff', '#fff2a8', '#d9ccff']);
+  addSticker('퍼엉~!', x + (Math.random() * 20 - 10), y - 20, { size: 38, color: '#ff4d8d', rise: 100 });
+  addSticker('파사삭!', c[0] + (Math.random() * 40 - 20), c[1] - Rb * 0.72, { size: 25, color: '#7b5cf5', rise: 108 });
+  slimeUpdatePanel();
+  slimeUpdateHint();
+}
+
+/* ---------- reset / leave ---------- */
+function slimeLeaveMode(){
+  SL.pointers.clear();
+  SL.gesture = null;
+  SL.live.active = false;
+  SL.pull.target = 0; SL.pull.len = 0;
+  const B = SL.balloon;
+  B.state = 'idle'; B.grow = 0; B.popT = 0; B.flash = 0;
+  SL.bubbles.length = 0;
+  SL.shards.length = 0; SL.flyBubbles.length = 0; SL.sparks.length = 0; SL.rings.length = 0;
+}
+function slimeResetAll(play){
+  SL.mix.glitter = 0; SL.mix.pearl = 0; SL.mix.snow = 0; SL.mix.star = 0; SL.mix.crunch = 0;
+  for(const k in SL.announced) SL.announced[k] = false;
+  SL.grains.length = 0; SL.dents.length = 0; SL.bubbles.length = 0;
+  SL.live.active = false;
+  SL.pointers.clear(); SL.gesture = null;
+  SL.pull.target = 0; SL.pull.len = 0;
+  const B = SL.balloon;
+  B.state = 'idle'; B.grow = 0; B.popT = 0; B.flash = 0;
+  SL.shards.length = 0; SL.flyBubbles.length = 0; SL.rings.length = 0;
+  SL.stats.resets++;
+  if(play){
+    Snd.slimeReset(); Haptic.slimeReset();
+    SL.wobV += 9;
+    const c = slimeCenter();
+    addSticker('새 슬라임!', c[0], c[1] - slimeRadius() * 0.85, { size: 24, color: '#2b9ea0', rise: 98 });
+    slimeRing(c[0], c[1], slimeRadius() * 1.3);
+    domSparks(c[0], c[1] - slimeRadius() * 0.3, 8, ['#ffffff', '#b9fff0', '#ffe27a']);
+    slimeUpdatePanel();
+    slimeUpdateHint();
+  }
+}
+
+/* ---------- pointer interactions ---------- */
+function slimeDown(e){
+  e.preventDefault();
+  const p = stagePos(e), x = p[0], y = p[1];
+  const now = performance.now();
+  const c = slimeCenter(), R = slimeRadius();
+  const lx = (x - c[0]) / R, ly = (y - c[1]) / R;
+  const r = Math.hypot(lx, ly);
+  const B = SL.balloon;
+
+  if(B.state === 'ready' || (B.state === 'inflating' && B.grow > 0.45)){
+    const Rb = slimeBalloonMax() * slimeEaseBack(clamp(B.grow, 0, 1));
+    const dx = x - c[0], dy = y - c[1];
+    if(Math.hypot(dx, dy) <= Rb * 1.02){
+      slimePopBalloon(x, y);
+      SL.gesture = { type: 'dome', id: e.pointerId };
+      SL.pointers.set(e.pointerId, { id: e.pointerId, x: x, y: y });
+    }
+    return;
+  }
+  if(B.state !== 'idle') return;
+  if(r > 1.12) return;
+
+  SL.pointers.set(e.pointerId, { id: e.pointerId, x: x, y: y, startX: x, startY: y, startT: now, moved: 0 });
+  try{ stageEl.setPointerCapture(e.pointerId); }catch(_){}
+  if(SL.pointers.size > 1) return;
+
+  SL.gesture = { type: 'poke', id: e.pointerId, startX: x, startY: y, startT: now, moved: 0, lastSprinkle: 0, lastAbsorb: 0, lastRub: 0 };
+  SL.live.active = true; SL.live.x = lx; SL.live.y = ly; SL.live.depth = 0.42; SL.live.size = 0.27;
+  SL.lastHoldSnd = now; SL.lastHoldBuzz = now; SL.nextBubbleAt = now + 130;
+  Snd.slimePress(0.42, SL.mix);
+  Haptic.slimePoke();
+  slimeRing(x, y, R * 0.34);
+  slimeSpawnBubble(lx, ly, 0.085 + Math.random() * 0.03);
+  if(SL.selected){
+    slimeSprinkleAt(lx, ly, 4 + Math.floor(Math.random() * 2), SL.selected);
+    Snd.slimeSprinkle(SL.selected, 4); Haptic.slimeSprinkle();
+    SL.gesture.lastSprinkle = now;
+    addSticker(pick(['톡톡', '솔솔', '뿌리기']), x + (Math.random() * 12 - 6), y - 20, { size: 17, color: '#6a5aa8' });
+  } else {
+    addSticker(pick(['뽀드득!', '꾹', '말랑', '뽀득']), x + (Math.random() * 14 - 7), y - 22, { size: 19, color: '#2b9ea0' });
+  }
+}
+function slimeMove(e){
+  const p = SL.pointers.get(e.pointerId);
+  if(!p) return;
+  const pos = stagePos(e), x = pos[0], y = pos[1];
+  p.moved += Math.hypot(x - p.x, y - p.y); p.x = x; p.y = y;
+  const g = SL.gesture; if(!g || g.id !== e.pointerId) return;
+  const now = performance.now();
+  const c = slimeCenter(), R = slimeRadius();
+  const lx = clamp((x - c[0]) / R, -1.15, 1.15), ly = clamp((y - c[1]) / R, -1.15, 1.15);
+
+  if(g.type === 'poke'){
+    g.moved = Math.max(g.moved, Math.hypot(x - g.startX, y - g.startY));
+    const up = g.startY - y;
+    const horiz = Math.abs(x - g.startX);
+    if(up > R * 0.8 && up > horiz * 1.15){
+      g.type = 'pull';
+      SL.live.active = false;
+      SL.pull.target = clamp(up / R, 0, 1.25);
+      Snd.slimeRub(SL.mix); Haptic.slimeHold(0.5);
+      addSticker('쭈~욱!', x, y - 24, { size: 21, color: '#2b9ea0' });
+      return;
+    }
+    let r = Math.hypot(lx, ly), tx = lx, ty = ly;
+    if(r > 0.82){ tx *= 0.82 / r; ty *= 0.82 / r; }
+    SL.live.x = tx; SL.live.y = ty;
+
+    if(g.moved > 6 && now - g.lastAbsorb > 110){
+      g.lastAbsorb = now;
+      const n = slimeAbsorb(tx, ty, 0.36);
+      if(n > 0){
+        SL.stats.kneads++;
+        Snd.slimeKnead(SL.mix);
+        Haptic.slimeKnead();
+        slimeUpdatePanel();
+        slimeUpdateHint();
+        if(now - SL.lastStick > 320){
+          SL.lastStick = now;
+          addSticker(pick(['쭈물쭈물', '스며든다~', '섞는 중!', '쭈물']), x + (Math.random() * 14 - 7), y - 22, { size: 18, color: '#6a5aa8' });
+        }
+      }
+    }
+    if(SL.selected && g.moved > 4 && now - g.lastSprinkle > 80){
+      g.lastSprinkle = now;
+      slimeSprinkleAt(tx, ty, 2 + (Math.random() < 0.5 ? 1 : 0), SL.selected);
+      if(now - SL.lastSprinkleSnd > 130){ SL.lastSprinkleSnd = now; Snd.slimeSprinkle(SL.selected, 3); Haptic.slimeSprinkle(); }
+    }
+    if(g.moved > 8 && now - g.lastRub > 170){
+      g.lastRub = now;
+      Snd.slimeRub(SL.mix); Haptic.slimeRub();
+    }
+    return;
+  }
+  if(g.type === 'pull'){
+    SL.pull.target = clamp((g.startY - y) / R, 0, 1.25);
+    if(SL.pull.target > 0.35 && now - g.lastRub > 160){
+      g.lastRub = now;
+      Snd.slimeRub(SL.mix);
+    }
+    return;
+  }
+}
+function slimeUp(e, cancel){
+  if(!SL.pointers.has(e.pointerId)) return;
+  SL.pointers.delete(e.pointerId);
+  const g = SL.gesture; if(!g) return;
+  const now = performance.now();
+  if(g.type === 'dome'){ if(SL.pointers.size === 0) SL.gesture = null; return; }
+  if(g.id !== e.pointerId){
+    if(SL.pointers.size === 0 && g.type !== 'poke') SL.gesture = null;
+    return;
+  }
+  if(g.type === 'poke'){
+    const hold = (now - g.startT) / 1000;
+    const depth = Math.max(SL.live.depth, 0.42 + 0.58 * Math.pow(clamp(hold / 0.5, 0, 1), 0.6));
+    const size = 0.26 + 0.12 * depth;
+    if(cancel){ SL.live.active = false; SL.gesture = null; return; }
+    SL.dents.push({ x: SL.live.x, y: SL.live.y, size: size, depth: depth, t: now });
+    if(SL.dents.length > 8) SL.dents.shift();
+    SL.live.active = false;
+    Snd.slimeRelease(depth, SL.mix);
+    Haptic.slimeRelease();
+    SL.wobV += (depth > 0.7 ? 7 : 4.5);
+    const c = slimeCenter(), R = slimeRadius();
+    const sx = c[0] + SL.live.x * R, sy = c[1] + SL.live.y * R;
+    slimeRing(sx, sy, R * 0.42);
+    slimeBurstSparks(sx, sy, 4 + Math.round(depth * 4), SL.mix);
+    M.winkUntil = now + 220; M.happyUntil = now + 500;
+    slimeSpawnBubble(SL.live.x + (Math.random() - 0.5) * 0.12, SL.live.y + (Math.random() - 0.5) * 0.12, 0.085 + depth * 0.03, 0.1);
+    if(hold < 0.3 && g.moved < 12) SL.lastTap = { t: now, x: g.startX, y: g.startY };
+    SL.gesture = null;
+    return;
+  }
+  if(g.type === 'pull'){
+    const pull = SL.pull.target;
+    SL.pull.target = 0;
+    SL.gesture = null;
+    if(cancel) return;
+    if(pull > 0.8){
+      slimeBlowBalloon();
+    } else {
+      Snd.slimeRelease(0.4, SL.mix); Haptic.slimeRelease();
+      SL.wobV += 5;
+    }
+    return;
+  }
+}
+
+/* ---------- update ---------- */
+function updateSlime(dt, now){
+  const h = dt / 2;
+  for(let i = 0; i < 2; i++){
+    SL.wobV += (-260 * SL.wob - 8.5 * SL.wobV) * h; SL.wob += SL.wobV * h;
+    SL.balloon.wobV += (-220 * SL.balloon.wob - 8 * SL.balloon.wobV) * h; SL.balloon.wob += SL.balloon.wobV * h;
+  }
+  SL.pull.len += (SL.pull.target - SL.pull.len) * Math.min(1, dt * 14);
+
+  const g = SL.gesture;
+  if(g && g.type === 'poke' && SL.live.active){
+    const hold = (now - g.startT) / 1000;
+    const target = 0.42 + 0.58 * Math.pow(clamp(hold / 0.5, 0, 1), 0.6);
+    SL.live.depth += (target - SL.live.depth) * Math.min(1, dt * 16);
+    SL.live.size = 0.26 + 0.12 * SL.live.depth;
+    if(SL.live.depth > 0.25 && now - SL.lastHoldSnd > 290){ SL.lastHoldSnd = now; Snd.slimeHold(SL.live.depth, SL.mix); }
+    if(SL.live.depth > 0.3 && now - SL.lastHoldBuzz > 260){ SL.lastHoldBuzz = now; Haptic.slimeHold(SL.live.depth); }
+    if(now > SL.nextBubbleAt){
+      SL.nextBubbleAt = now + 150 + Math.random() * 120;
+      slimeSpawnBubble(SL.live.x + (Math.random() - 0.5) * 0.34, SL.live.y + (Math.random() - 0.5) * 0.34, 0.07 + Math.random() * 0.06);
+    }
+  }
+
+  const c = slimeCenter(), R = slimeRadius();
+  for(let i = SL.bubbles.length - 1; i >= 0; i--){
+    const b = SL.bubbles[i];
+    b.t += dt;
+    if(b.state === 'grow'){
+      const k = clamp(b.t / b.dur, 0, 1);
+      b.rr = b.maxR * (0.25 + 0.75 * Math.pow(k, 0.7));
+      if(k >= 1){
+        b.state = 'pop'; b.t = 0;
+        SL.stats.pops++;
+        Snd.slimePop(b.size, SL.mix);
+        Haptic.slimePop(b.size > 0.12);
+        const sx = c[0] + b.x * R, sy = c[1] + b.y * R;
+        slimeRing(sx, sy, b.maxR * R * 1.2);
+        slimeBurstSparks(sx, sy, 2 + Math.round(b.size * 14), SL.mix);
+        if(now - SL.lastStick > 260){
+          SL.lastStick = now;
+          addSticker(pick(['뽀드득!', '뽀득!', '뽁뽁', '뽀드득']), sx + (Math.random() * 16 - 8), sy - 18, { size: 19, color: '#2b9ea0' });
+        }
+      }
+    } else if(b.state === 'pop'){
+      if(b.t > 0.22) SL.bubbles.splice(i, 1);
+    }
+  }
+
+  for(let i = SL.grains.length - 1; i >= 0; i--){
+    const gr = SL.grains[i];
+    gr.t += dt;
+    if(gr.state === 'fall'){
+      if(gr.t >= gr.dur){ gr.state = 'top'; gr.t = 0; }
+    } else if(gr.state === 'in'){
+      if(gr.t > 0.32) SL.grains.splice(i, 1);
+    }
+  }
+
+  const B = SL.balloon;
+  if(B.state === 'inflating'){
+    B.t += dt;
+    B.grow = clamp(B.t / 0.7, 0, 1);
+    if(B.grow >= 1){ B.state = 'ready'; B.grow = 1; SL.balloon.wobV += 5; slimeUpdateHint(); }
+  } else if(B.state === 'popping'){
+    B.popT += dt;
+    if(B.popT > 0.3){ B.state = 'idle'; B.grow = 0; B.popT = 0; slimeUpdatePanel(); slimeUpdateHint(); }
+  }
+  B.flash *= Math.exp(-dt * 8);
+
+  for(let i = SL.shards.length - 1; i >= 0; i--){
+    const s = SL.shards[i];
+    s.life -= dt;
+    if(s.life <= 0){ SL.shards.splice(i, 1); continue; }
+    s.vy += 620 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.rot += s.vr * dt; s.vx *= (1 - 1.1 * dt);
+  }
+  for(let i = SL.flyBubbles.length - 1; i >= 0; i--){
+    const b = SL.flyBubbles[i];
+    b.life -= dt;
+    if(b.life <= 0){ SL.flyBubbles.splice(i, 1); continue; }
+    b.vy += 90 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.vx *= (1 - 1.6 * dt); b.vy *= (1 - 1.2 * dt);
+  }
+  for(let i = SL.sparks.length - 1; i >= 0; i--){
+    const p = SL.sparks[i];
+    p.life -= dt;
+    if(p.life <= 0){ SL.sparks.splice(i, 1); continue; }
+    p.vy += p.g * dt; p.vx *= (1 - 1.4 * dt); p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+  }
+  for(let i = SL.rings.length - 1; i >= 0; i--){
+    const r = SL.rings[i];
+    r.t += dt;
+    if(r.t > r.dur) SL.rings.splice(i, 1);
+  }
+  if(now > M.nextBlink){ M.blinkUntil = now + 130; M.nextBlink = now + 2200 + Math.random() * 2600; }
+}
+
+/* ---------- drawing: grain ---------- */
+function drawSlimeGrain(c, gr, x, y, R, now, alphaMul){
+  const s = R * 0.045 * gr.r;
+  const a = (alphaMul == null ? 1 : alphaMul) * gr.a;
+  if(a <= 0.01) return;
+  if(gr.type === 'glitter'){
+    const tw = 0.55 + 0.45 * Math.sin(now / 130 + gr.a * 3);
+    c.save(); c.globalAlpha = a * tw;
+    c.fillStyle = (gr.c % 3 === 0) ? '#fff7c2' : ((gr.c % 3 === 1) ? '#ffffff' : '#ffe27a');
+    starPath(c, x, y, s * (0.8 + 0.5 * tw), gr.a); c.fill();
+    c.restore();
+  } else if(gr.type === 'pearl'){
+    const hue = (now / 14 + gr.a * 40) % 360;
+    c.save(); c.globalAlpha = a;
+    const gg = c.createRadialGradient(x - s * 0.3, y - s * 0.3, s * 0.1, x, y, s * 1.2);
+    gg.addColorStop(0, '#ffffff');
+    gg.addColorStop(0.6, 'hsl(' + hue.toFixed(0) + ',92%,82%)');
+    gg.addColorStop(1, 'hsl(' + ((hue + 70) % 360).toFixed(0) + ',92%,72%)');
+    c.fillStyle = gg; c.beginPath(); c.arc(x, y, s * 1.15, 0, Math.PI * 2); c.fill();
+    c.restore();
+  } else if(gr.type === 'snow'){
+    c.save(); c.globalAlpha = a * 0.95; c.fillStyle = '#ffffff';
+    c.beginPath(); c.arc(x, y, s * 1.15, 0, Math.PI * 2); c.fill();
+    c.fillStyle = 'rgba(178,220,255,.75)';
+    c.beginPath(); c.arc(x + s * 0.3, y + s * 0.35, s * 0.5, 0, Math.PI * 2); c.fill();
+    c.restore();
+  } else if(gr.type === 'star'){
+    c.save(); c.translate(x, y); c.rotate(gr.a);
+    c.globalAlpha = a;
+    c.fillStyle = STAR_POWDER_COLORS[gr.c % STAR_POWDER_COLORS.length];
+    c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = Math.max(1, s * 0.22);
+    slimeStar5(c, 0, 0, s * 1.5, s * 0.72, 0); c.fill(); c.stroke();
+    c.restore();
+  } else if(gr.type === 'crunch'){
+    c.save(); c.globalAlpha = a;
+    const col = BEAD_COLORS[gr.c % BEAD_COLORS.length];
+    const bg = c.createRadialGradient(x - s * 0.3, y - s * 0.35, s * 0.1, x, y, s * 1.2);
+    bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.45, col); bg.addColorStop(1, col);
+    c.fillStyle = bg; c.beginPath(); c.arc(x, y, s * 1.15, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = Math.max(1, s * 0.22); c.stroke();
+    c.restore();
+  }
+}
+
+/* ---------- drawing: mixed powder inside slime ---------- */
+function drawSlimeMixedInside(c, R, now, sk){
+  const m = SL.mix;
+  if(m.snow > 0.02){
+    const a = Math.min(0.62, 0.62 * m.snow);
+    const gs = c.createRadialGradient(-R * 0.2, -R * 0.3, R * 0.1, 0, 0, R * 1.3);
+    gs.addColorStop(0, 'rgba(255,255,255,' + (a * 1.05).toFixed(3) + ')');
+    gs.addColorStop(0.7, 'rgba(245,250,255,' + (a * 0.92).toFixed(3) + ')');
+    gs.addColorStop(1, 'rgba(225,238,255,' + (a * 0.86).toFixed(3) + ')');
+    c.fillStyle = gs; c.fillRect(-R * 2.2, -R * 2.2, R * 4.4, R * 4.4);
+    const n = Math.round(40 * m.snow);
+    for(let i = 0; i < n; i++){
+      const s = SLIME_SEEDS.snowflakes[i % SLIME_SEEDS.snowflakes.length];
+      const tw = 0.55 + 0.45 * Math.sin(now / 700 + s.ph);
+      c.fillStyle = 'rgba(255,255,255,' + (0.45 + 0.4 * tw).toFixed(3) + ')';
+      c.beginPath(); c.arc(s.x * R, s.y * R, s.r * R * 0.62, 0, Math.PI * 2); c.fill();
+    }
+  }
+  if(m.pearl > 0.02){
+    for(let i = 0; i < 3; i++){
+      const p = SLIME_SEEDS.pearls[i];
+      const ang = now / 2200 + p.ph;
+      const px = p.x * R + Math.cos(ang) * R * 0.08, py = p.y * R + Math.sin(ang) * R * 0.08;
+      const pr = p.r * R;
+      const hue = (now / 16 + i * 120) % 360;
+      const gp = c.createRadialGradient(px, py, 0, px, py, pr * 1.4);
+      gp.addColorStop(0, 'hsla(' + hue.toFixed(0) + ',95%,82%,' + (0.42 * m.pearl).toFixed(3) + ')');
+      gp.addColorStop(0.6, 'hsla(' + ((hue + 60) % 360).toFixed(0) + ',95%,78%,' + (0.2 * m.pearl).toFixed(3) + ')');
+      gp.addColorStop(1, 'hsla(' + ((hue + 120) % 360).toFixed(0) + ',95%,78%,0)');
+      c.fillStyle = gp;
+      c.beginPath(); c.ellipse(px, py, pr * 1.5, pr * 0.85, ang * 0.6, 0, Math.PI * 2); c.fill();
+    }
+  }
+  if(m.glitter > 0.02){
+    const n = Math.round(46 * m.glitter);
+    for(let i = 0; i < n; i++){
+      const s = SLIME_SEEDS.glitter[i];
+      const tw = 0.5 + 0.5 * Math.sin(now / 190 * s.sp + s.ph);
+      c.save();
+      c.globalAlpha = 0.35 + 0.65 * tw;
+      c.fillStyle = i % 4 === 0 ? '#fff7c2' : (i % 4 === 1 ? '#ffffff' : (i % 4 === 2 ? '#ffe27a' : '#ffd9f0'));
+      starPath(c, s.x * R, s.y * R, s.r * R * (0.7 + 0.5 * tw), s.ph + (i % 2 ? 0 : 0.4));
+      c.fill();
+      c.restore();
+    }
+  }
+  if(m.star > 0.02){
+    const n = Math.round(26 * m.star);
+    for(let i = 0; i < n; i++){
+      const s = SLIME_SEEDS.stars[i];
+      c.save();
+      c.translate(s.x * R, s.y * R);
+      c.rotate(s.a + Math.sin(now / 1800 + s.a) * 0.25);
+      c.fillStyle = STAR_POWDER_COLORS[s.c % STAR_POWDER_COLORS.length];
+      c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = Math.max(1, R * 0.009);
+      slimeStar5(c, 0, 0, s.r * R, s.r * R * 0.5, 0);
+      c.fill(); c.stroke();
+      c.restore();
+    }
+  }
+  if(m.crunch > 0.02){
+    const n = Math.round(40 * m.crunch);
+    for(let i = 0; i < n; i++){
+      const s = SLIME_SEEDS.beads[i % SLIME_SEEDS.beads.length];
+      const bx = s.x * R, by = s.y * R, br = s.r * R * 0.95;
+      const col = BEAD_COLORS[s.c % BEAD_COLORS.length];
+      c.fillStyle = col;
+      c.beginPath(); c.arc(bx, by, br, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = Math.max(1, R * 0.008); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.8)';
+      c.beginPath(); c.arc(bx - br * 0.3, by - br * 0.3, br * 0.32, 0, Math.PI * 2); c.fill();
+    }
+  }
+}
+
+/* ---------- drawing: slime silhouette ---------- */
+function slimeBodyPath(R, now, dp, pull, dentAng, dentR){
+  const N = 112;
+  const p = new Path2D();
+  for(let i = 0; i <= N; i++){
+    const th = i / N * Math.PI * 2;
+    const co = Math.cos(th), si = Math.sin(th);
+    let mod = 1 + 0.03 * Math.sin(3 * th + 0.9 + now / 1100) + 0.018 * Math.sin(2 * th - now / 800);
+    if(pull > 0.01){
+      const up = Math.max(0, -si);
+      mod += pull * 0.38 * Math.pow(up, 1.35);
+      mod -= pull * 0.10 * Math.pow(Math.abs(co), 1.6);
+    }
+    if(dp > 0.005 && dentR > 0.01){
+      const dth = angDiff(th, dentAng);
+      const near = Math.exp(-(dth * dth) / (2 * 0.55 * 0.55));
+      mod += dp * 0.05 * (1 - near) - dp * 0.12 * near * clamp(dentR, 0, 1);
+    }
+    const rr = R * mod;
+    const x = co * rr, y = si * rr;
+    if(i === 0) p.moveTo(x, y); else p.lineTo(x, y);
+  }
+  p.closePath();
+  return p;
+}
+
+/* ---------- drawing: 바풍 dome ---------- */
+function drawSlimeBalloon(now, sk, c){
+  const B = SL.balloon;
+  const cx = c[0], cy = c[1];
+  const Rmax = slimeBalloonMax();
+  const e = slimeEaseBack(clamp(B.grow, 0, 1));
+  const Rb = Math.max(1, Rmax * e);
+  const wob = clamp(B.wob, -1.5, 1.5);
+
+  cg.save();
+  cg.translate(cx, cy + Rb * 0.98);
+  cg.scale(1, 0.24);
+  const sw = Rb * 1.08;
+  const sg = cg.createRadialGradient(0, 0, 0, 0, 0, sw);
+  sg.addColorStop(0, sk.shadow + '0.26)');
+  sg.addColorStop(0.6, sk.shadow + '0.10)');
+  sg.addColorStop(1, sk.shadow + '0)');
+  cg.fillStyle = sg; cg.beginPath(); cg.arc(0, 0, sw, 0, Math.PI * 2); cg.fill();
+  cg.restore();
+
+  cg.save();
+  cg.translate(cx, cy);
+  cg.scale(1 + 0.045 * wob, 1 - 0.045 * wob);
+
+  const halo = cg.createRadialGradient(0, 0, Rb * 0.72, 0, 0, Rb * 1.16);
+  halo.addColorStop(0, 'rgba(255,255,255,0)');
+  halo.addColorStop(0.7, 'rgba(190,240,255,.22)');
+  halo.addColorStop(1, 'rgba(255,255,255,0)');
+  cg.fillStyle = halo; cg.beginPath(); cg.arc(0, 0, Rb * 1.16, 0, Math.PI * 2); cg.fill();
+
+  const path = new Path2D(); path.arc(0, 0, Rb, 0, Math.PI * 2);
+  cg.save(); cg.clip(path);
+
+  const g1 = cg.createRadialGradient(-Rb * 0.3, -Rb * 0.36, Rb * 0.08, 0, 0, Rb * 1.25);
+  g1.addColorStop(0, 'rgba(255,255,255,.34)');
+  g1.addColorStop(0.55, slimeRGBA(sk.css, 0.10));
+  g1.addColorStop(0.86, slimeRGBA(sk.css, 0.18));
+  g1.addColorStop(1, slimeRGBA(sk.css, 0.30));
+  cg.fillStyle = g1; cg.fillRect(-Rb, -Rb, Rb * 2, Rb * 2);
+
+  const hueBase = (now / 30) % 360;
+  for(let k = 0; k < 24; k++){
+    const a0 = k / 24 * Math.PI * 2 - 0.06, a1 = a0 + Math.PI * 2 / 24 + 0.09;
+    const hue = (hueBase + k * 34) % 360;
+    cg.strokeStyle = 'hsla(' + hue.toFixed(0) + ',96%,76%,.55)';
+    cg.lineWidth = Rb * 0.105;
+    cg.beginPath(); cg.arc(0, 0, Rb * 0.93, a0, a1); cg.stroke();
+  }
+  for(let k = 0; k < 16; k++){
+    const a0 = k / 16 * Math.PI * 2 - 0.1, a1 = a0 + Math.PI * 2 / 16 + 0.12;
+    const hue = (hueBase + 180 + k * 46) % 360;
+    cg.strokeStyle = 'hsla(' + hue.toFixed(0) + ',96%,80%,.22)';
+    cg.lineWidth = Rb * 0.05;
+    cg.beginPath(); cg.arc(0, 0, Rb * 0.80, a0, a1); cg.stroke();
+  }
+
+  for(let i = 0; i < SLIME_SEEDS.bubbles.length; i++){
+    const b = SLIME_SEEDS.bubbles[i];
+    const bx = b.x * Rb * 0.95, by = b.y * Rb * 0.95, br = b.r * Rb * 1.25;
+    cg.fillStyle = 'rgba(255,255,255,.14)';
+    cg.strokeStyle = 'rgba(255,255,255,.35)'; cg.lineWidth = 1.3;
+    cg.beginPath(); cg.arc(bx, by, br, 0, Math.PI * 2); cg.fill(); cg.stroke();
+  }
+
+  cg.strokeStyle = 'rgba(255,255,255,.92)'; cg.lineWidth = Rb * 0.065; cg.lineCap = 'round';
+  cg.beginPath(); cg.arc(0, 0, Rb * 0.78, Math.PI * 1.08, Math.PI * 1.4); cg.stroke();
+  cg.fillStyle = 'rgba(255,255,255,.95)';
+  cg.beginPath(); cg.arc(Rb * 0.36, -Rb * 0.56, Rb * 0.05, 0, Math.PI * 2); cg.fill();
+  cg.strokeStyle = 'rgba(255,255,255,.45)'; cg.lineWidth = Rb * 0.035;
+  cg.beginPath(); cg.arc(0, 0, Rb * 0.86, Math.PI * 0.2, Math.PI * 0.66); cg.stroke();
+
+  for(let i = 0; i < 14; i++){
+    const s = SLIME_SEEDS.glitter[i];
+    const tw = 0.5 + 0.5 * Math.sin(now / 240 * s.sp + s.ph);
+    if(tw < 0.25) continue;
+    cg.fillStyle = 'rgba(255,255,255,' + (0.35 + 0.6 * tw).toFixed(3) + ')';
+    starPath(cg, s.x * Rb * 0.82, s.y * Rb * 0.82, Rb * (0.035 + 0.03 * tw), s.ph + now / 1500);
+    cg.fill();
+  }
+
+  drawFace(cg, sk, Rb, 0.04, clamp(wob * 0.4, 0, 0.7), 0, now, 0, 0);
+  cg.restore();
+
+  cg.strokeStyle = 'rgba(255,255,255,.85)'; cg.lineWidth = 2.6;
+  cg.stroke(path);
+  cg.strokeStyle = slimeRGBA(sk.css, 0.55); cg.lineWidth = 1.4;
+  cg.beginPath(); cg.arc(0, 0, Rb - 1.8, 0, Math.PI * 2); cg.stroke();
+  cg.restore();
+
+  if(B.state === 'inflating'){
+    cg.strokeStyle = 'rgba(255,255,255,' + (0.7 * (1 - B.grow)).toFixed(3) + ')';
+    cg.lineWidth = 3;
+    cg.beginPath(); cg.arc(cx, cy, Rb + 12 + 20 * (1 - B.grow), 0, Math.PI * 2); cg.stroke();
+  }
+}
+
+/* ---------- drawing: slime main ---------- */
+function drawSlime(now){
+  cg.clearRect(0, 0, W, H);
+  const sk = SLIME_COLORS[SL.color];
+  const c = slimeCenter(), cx = c[0], cy = c[1];
+  const R = slimeRadius();
+  const B = SL.balloon;
+
+  if(B.state === 'inflating' || B.state === 'ready') drawSlimeBalloon(now, sk, c);
+
+  if(B.state === 'idle' || B.state === 'popping'){
+    const g = SL.gesture;
+    const liveOn = SL.live.active && g && g.type === 'poke';
+    const dp = liveOn ? clamp(SL.live.depth, 0, 1) : 0;
+    const pull = clamp(SL.pull.len, 0, 1.25);
+    const wob = clamp(SL.wob, -1.6, 1.6);
+
+    cg.save();
+    cg.translate(cx, cy + R * 1.02);
+    cg.scale(1, 0.26);
+    const sw = R * (1.12 + 0.08 * dp);
+    const sg = cg.createRadialGradient(0, 0, 0, 0, 0, sw);
+    sg.addColorStop(0, sk.shadow + (0.3 + 0.14 * dp).toFixed(3) + ')');
+    sg.addColorStop(0.6, sk.shadow + (0.12 + 0.05 * dp).toFixed(3) + ')');
+    sg.addColorStop(1, sk.shadow + '0)');
+    cg.fillStyle = sg; cg.beginPath(); cg.arc(0, 0, sw, 0, Math.PI * 2); cg.fill();
+    cg.restore();
+
+    const dentAng = liveOn ? Math.atan2(SL.live.y, SL.live.x) : 0;
+    const dentR = liveOn ? Math.hypot(SL.live.x, SL.live.y) : 0;
+    const path = slimeBodyPath(R, now, dp, pull, dentAng, dentR);
+
+    cg.save();
+    cg.translate(cx, cy);
+    cg.rotate(wob * 0.028);
+
+    cg.save();
+    cg.clip(path);
+
+    const g1 = cg.createRadialGradient(-R * 0.34, -R * 0.4, R * 0.05, R * 0.06, R * 0.06, R * 1.5);
+    for(let i = 0; i < sk.stops.length; i++) g1.addColorStop(sk.stops[i][0], sk.stops[i][1]);
+    cg.fillStyle = g1; cg.fillRect(-R * 2.4, -R * 2.4, R * 4.8, R * 4.8);
+
+    const g2 = cg.createRadialGradient(-R * 0.14, R * 0.62, 0, -R * 0.14, R * 0.62, R * 0.95);
+    g2.addColorStop(0, 'rgba(255,255,255,.72)');
+    g2.addColorStop(0.55, 'rgba(255,255,255,.26)');
+    g2.addColorStop(1, 'rgba(255,255,255,0)');
+    cg.fillStyle = g2; cg.fillRect(-R * 2.4, -R * 2.4, R * 4.8, R * 4.8);
+
+    const gCore = cg.createRadialGradient(R * 0.1, R * 0.2, 0, R * 0.1, R * 0.2, R * 0.82);
+    gCore.addColorStop(0, slimeRGBA(sk.deep, 0.26));
+    gCore.addColorStop(0.62, slimeRGBA(sk.deep, 0.10));
+    gCore.addColorStop(1, slimeRGBA(sk.deep, 0));
+    cg.fillStyle = gCore; cg.fillRect(-R * 2.4, -R * 2.4, R * 4.8, R * 4.8);
+
+    for(let i = 0; i < SLIME_SEEDS.bubbles.length; i++){
+      const b = SLIME_SEEDS.bubbles[i];
+      const bx = b.x * R + Math.sin(now / 1500 + b.ph) * R * 0.02, by = b.y * R + Math.cos(now / 1700 + b.ph) * R * 0.02;
+      const br = b.r * R * (1 + 0.08 * Math.sin(now / 900 + b.ph));
+      cg.strokeStyle = 'rgba(255,255,255,.6)'; cg.lineWidth = Math.max(1, R * 0.012);
+      cg.fillStyle = 'rgba(255,255,255,.16)';
+      cg.beginPath(); cg.arc(bx, by, br, 0, Math.PI * 2); cg.fill(); cg.stroke();
+      cg.fillStyle = 'rgba(255,255,255,.85)';
+      cg.beginPath(); cg.arc(bx - br * 0.32, by - br * 0.34, br * 0.24, 0, Math.PI * 2); cg.fill();
+    }
+
+    drawSlimeMixedInside(cg, R, now, sk);
+
+    for(let i = 0; i < SL.bubbles.length; i++){
+      const b = SL.bubbles[i];
+      const bx = b.x * R, by = b.y * R;
+      if(b.state === 'grow'){
+        const br = b.rr * R;
+        cg.fillStyle = 'rgba(255,255,255,.22)';
+        cg.strokeStyle = 'rgba(255,255,255,.9)';
+        cg.lineWidth = Math.max(1.2, R * 0.018);
+        cg.beginPath(); cg.arc(bx, by, br, 0, Math.PI * 2); cg.fill(); cg.stroke();
+        cg.fillStyle = 'rgba(255,255,255,.95)';
+        cg.beginPath(); cg.arc(bx - br * 0.3, by - br * 0.32, br * 0.26, 0, Math.PI * 2); cg.fill();
+        cg.strokeStyle = 'rgba(255,255,255,.4)'; cg.lineWidth = Math.max(1, R * 0.01);
+        cg.beginPath(); cg.arc(bx, by, br * 0.62, 0, Math.PI * 2); cg.stroke();
+      } else {
+        const k = clamp(b.t / 0.22, 0, 1);
+        const br = b.maxR * R * (1 + k * 0.9);
+        cg.strokeStyle = 'rgba(255,255,255,' + (0.8 * (1 - k)).toFixed(3) + ')';
+        cg.lineWidth = Math.max(1.5, R * 0.03 * (1 - k));
+        cg.beginPath(); cg.arc(bx, by, br, 0, Math.PI * 2); cg.stroke();
+      }
+    }
+
+    for(let i = 0; i < SL.dents.length; i++){
+      const d = SL.dents[i];
+      drawDent(cg, sk, R, clamp(d.depth, 0, 1.1), d.x * R, d.y * R, now);
+    }
+    if(liveOn && SL.live.depth > 0.02){
+      drawDent(cg, sk, R, clamp(SL.live.depth, 0, 1), SL.live.x * R, SL.live.y * R, now);
+    }
+
+    cg.lineJoin = 'round';
+    cg.strokeStyle = sk.rimSoft; cg.lineWidth = R * 0.26; cg.stroke(path);
+    cg.strokeStyle = sk.rim; cg.lineWidth = R * 0.085; cg.stroke(path);
+
+    const glossK = 1 - 0.72 * SL.mix.snow;
+    if(glossK > 0.05){
+      const dim = (1 - 0.24 * dp) * glossK;
+      cg.save();
+      cg.translate(-R * 0.34, -R * 0.42); cg.rotate(-0.5); cg.scale(1, 0.5);
+      const g3 = cg.createRadialGradient(0, 0, 0, 0, 0, R * 0.46);
+      g3.addColorStop(0, 'rgba(255,255,255,' + (0.95 * dim).toFixed(3) + ')');
+      g3.addColorStop(0.45, 'rgba(255,255,255,' + (0.5 * dim).toFixed(3) + ')');
+      g3.addColorStop(1, 'rgba(255,255,255,0)');
+      cg.fillStyle = g3; cg.beginPath(); cg.arc(0, 0, R * 0.46, 0, Math.PI * 2); cg.fill();
+      cg.restore();
+      cg.strokeStyle = 'rgba(255,255,255,' + (0.92 * dim).toFixed(3) + ')';
+      cg.lineWidth = R * 0.062; cg.lineCap = 'round';
+      cg.beginPath(); cg.arc(0, 0, R * 0.72, Math.PI * 1.07, Math.PI * 1.4); cg.stroke();
+      cg.fillStyle = 'rgba(255,255,255,' + (0.95 * dim).toFixed(3) + ')';
+      cg.beginPath(); cg.arc(R * 0.31, -R * 0.52, R * 0.055, 0, Math.PI * 2); cg.fill();
+      cg.fillStyle = 'rgba(255,255,255,' + (0.72 * dim).toFixed(3) + ')';
+      cg.beginPath(); cg.arc(R * 0.44, -R * 0.38, R * 0.028, 0, Math.PI * 2); cg.fill();
+      cg.strokeStyle = 'rgba(255,255,255,' + (0.42 * dim).toFixed(3) + ')';
+      cg.lineWidth = R * 0.05;
+      cg.beginPath(); cg.arc(0, 0, R * 0.86, Math.PI * 0.22, Math.PI * 0.76); cg.stroke();
+    } else {
+      const gl = cg.createRadialGradient(-R * 0.4, -R * 0.44, 0, -R * 0.4, -R * 0.44, R * 0.8);
+      gl.addColorStop(0, 'rgba(255,255,255,.55)'); gl.addColorStop(0.55, 'rgba(255,255,255,.2)'); gl.addColorStop(1, 'rgba(255,255,255,0)');
+      cg.fillStyle = gl; cg.beginPath(); cg.arc(-R * 0.4, -R * 0.44, R * 0.8, 0, Math.PI * 2); cg.fill();
+    }
+
+    drawFace(cg, sk, R, dp, clamp(pull * 0.5, 0, 0.6), 0, now, 0, 0);
+
+    cg.save();
+    cg.clip(path);
+    for(let i = 0; i < SL.grains.length; i++){
+      const gr = SL.grains[i];
+      if(gr.state === 'top') drawSlimeGrain(cg, gr, gr.x * R, gr.y * R, R, now, 1);
+      else if(gr.state === 'in') drawSlimeGrain(cg, gr, gr.x * R, gr.y * R, R, now, 1 - clamp(gr.t / 0.32, 0, 1));
+    }
+    cg.restore();
+
+    cg.restore(); /* unclip */
+    cg.strokeStyle = sk.outline; cg.lineWidth = 2; cg.lineJoin = 'round'; cg.stroke(path);
+    cg.restore(); /* translate/rotate */
+
+    for(let i = 0; i < SL.grains.length; i++){
+      const gr = SL.grains[i];
+      if(gr.state !== 'fall') continue;
+      const k = clamp(gr.t / gr.dur, 0, 1);
+      const e = 1 - (1 - k) * (1 - k);
+      const sx = cx + gr.x * R, sy = cy + gr.y * R - (1 - e) * R * 0.85;
+      drawSlimeGrain(cg, gr, sx, sy, R, now, 0.95);
+    }
+  }
+
+  for(let i = 0; i < SL.rings.length; i++){
+    const r = SL.rings[i];
+    const k = clamp(r.t / r.dur, 0, 1);
+    if(r.t <= 0) continue;
+    cg.strokeStyle = 'rgba(255,255,255,' + (0.6 * (1 - k)).toFixed(3) + ')';
+    cg.lineWidth = 3.2 * (1 - k) + 0.6;
+    cg.beginPath(); cg.arc(r.x, r.y, r.r0 + k * (r.r1 - r.r0), 0, Math.PI * 2); cg.stroke();
+  }
+  for(let i = 0; i < SL.shards.length; i++){
+    const s = SL.shards[i];
+    const a = clamp(s.life / 0.3, 0, 1);
+    cg.save();
+    cg.globalAlpha = a * 0.85;
+    cg.translate(s.x, s.y); cg.rotate(s.rot);
+    cg.strokeStyle = 'hsl(' + s.hue + ',95%,72%)';
+    cg.lineWidth = Math.max(2, s.r * 0.45);
+    cg.lineCap = 'round';
+    cg.beginPath(); cg.arc(0, 0, s.r, 0.2, 1.9); cg.stroke();
+    cg.strokeStyle = 'rgba(255,255,255,.95)'; cg.lineWidth = Math.max(1.2, s.r * 0.2);
+    cg.beginPath(); cg.arc(0, 0, s.r * 0.78, 0.35, 1.7); cg.stroke();
+    cg.restore();
+  }
+  for(let i = 0; i < SL.flyBubbles.length; i++){
+    const b = SL.flyBubbles[i];
+    const a = clamp(b.life / b.max, 0, 1);
+    cg.save();
+    cg.globalAlpha = a;
+    const gb = cg.createRadialGradient(b.x - b.r * 0.3, b.y - b.r * 0.3, b.r * 0.1, b.x, b.y, b.r);
+    gb.addColorStop(0, 'rgba(255,255,255,.85)');
+    gb.addColorStop(0.5, 'hsla(' + b.hue + ',95%,82%,.35)');
+    gb.addColorStop(0.86, 'hsla(' + ((b.hue + 70) % 360) + ',95%,78%,.5)');
+    gb.addColorStop(1, 'rgba(255,255,255,.9)');
+    cg.fillStyle = gb;
+    cg.beginPath(); cg.arc(b.x, b.y, b.r, 0, Math.PI * 2); cg.fill();
+    cg.strokeStyle = 'rgba(255,255,255,.85)'; cg.lineWidth = 1.5; cg.stroke();
+    cg.restore();
+  }
+  for(let i = 0; i < SL.sparks.length; i++){
+    const p = SL.sparks[i];
+    const a = clamp(p.life / p.max, 0, 1);
+    cg.globalAlpha = a;
+    cg.fillStyle = p.color;
+    starPath(cg, p.x, p.y, p.size * (0.6 + 0.4 * a), p.rot);
+    cg.fill();
+  }
+  cg.globalAlpha = 1;
+
+  if(SL.balloon.flash > 0.02){
+    const Rb = slimeBalloonMax();
+    const fg = cg.createRadialGradient(cx, cy, 0, cx, cy, Rb * 1.6);
+    fg.addColorStop(0, 'rgba(255,255,255,' + (0.55 * SL.balloon.flash).toFixed(3) + ')');
+    fg.addColorStop(1, 'rgba(255,255,255,0)');
+    cg.fillStyle = fg; cg.fillRect(0, 0, W, H);
+  }
+}
+
+/* ---------- slime controls (footer panel) ---------- */
+function slimeUpdateHint(){
+  if(state.mode !== 'slime') return;
+  const B = SL.balloon;
+  let t;
+  if(B.state === 'inflating' || B.state === 'ready') t = '톡 건드리면 퍼엉~ 터져!';
+  else if(SL.selected) t = POWDERS[SL.selected].label + ' 가루 톡톡! 문질러서 섞어봐';
+  else t = '톡톡 누르면 뽀드득! 바풍 불고 가루도 뿌려봐';
+  hintEl.textContent = t;
+}
+function slimeUpdatePanel(){
+  if(state.mode !== 'slime') return;
+  const chips = subEl.querySelectorAll('.pchip');
+  for(let i = 0; i < chips.length; i++){
+    const k = chips[i].dataset.powder;
+    chips[i].setAttribute('aria-pressed', SL.selected === k ? 'true' : 'false');
+    const bar = chips[i].querySelector('.mixbar i');
+    if(bar) bar.style.width = Math.round(clamp(SL.mix[k], 0, 1) * 100) + '%';
+  }
+  const cb = subEl.querySelector('.colorbtn');
+  if(cb){
+    const col = SLIME_COLORS[SL.color];
+    cb.style.setProperty('--cc', col.css);
+    cb.setAttribute('aria-label', '슬라임 색 바꾸기 (지금 ' + col.name + ')');
+    cb.innerHTML = '<span class="cdot" aria-hidden="true"></span><span>' + col.name + '</span>';
+  }
+  const bb = subEl.querySelector('.blowbtn');
+  if(bb){
+    if(SL.balloon.state === 'idle'){ bb.classList.remove('ready'); bb.innerHTML = '<span aria-hidden="true">🫧</span><span>바풍 불기</span>'; }
+    else { bb.classList.add('ready'); bb.innerHTML = '<span aria-hidden="true">💥</span><span>바풍 터뜨리기</span>'; }
+  }
+}
+function cycleSlimeColor(){
+  const i = SLIME_COLOR_ORDER.indexOf(SL.color);
+  SL.color = SLIME_COLOR_ORDER[(i + 1) % SLIME_COLOR_ORDER.length];
+  state.slimeColor = SL.color;
+  store.set('malang.slimeColor', SL.color);
+  SL.wobV += 7;
+  Snd.slimeRub(SL.mix); Haptic.slimeRub();
+  const c = slimeCenter();
+  addSticker(SLIME_COLORS[SL.color].name + '!', c[0], c[1] - slimeRadius() * 0.8, { size: 21, color: '#2b9ea0' });
+  slimeUpdatePanel();
+}
+function renderSlimePanel(){
+  subEl.innerHTML = '';
+  const powRow = document.createElement('div');
+  powRow.className = 'powrow';
+  POWDER_KEYS.forEach(function(k){
+    const pd = POWDERS[k];
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'pchip'; b.dataset.powder = k;
+    b.style.setProperty('--pc', pd.color);
+    b.setAttribute('aria-pressed', SL.selected === k ? 'true' : 'false');
+    b.setAttribute('aria-label', pd.full + ' 가루 고르기');
+    b.innerHTML = '<span class="ico" aria-hidden="true">' + pd.ico + '</span><span>' + pd.label + '</span><span class="mixbar"><i></i></span>';
+    b.addEventListener('click', function(){
+      Snd.unlock();
+      Snd.tick();
+      SL.selected = (SL.selected === k) ? '' : k;
+      if(SL.selected) Haptic.slimeSprinkle();
+      slimeUpdatePanel();
+      slimeUpdateHint();
+    });
+    powRow.appendChild(b);
+  });
+  subEl.appendChild(powRow);
+
+  const act = document.createElement('div');
+  act.className = 'actrow';
+  const cb = document.createElement('button');
+  cb.type = 'button'; cb.className = 'sbtn colorbtn'; cb.id = 'slimeColorBtn';
+  cb.addEventListener('click', function(){ Snd.unlock(); cycleSlimeColor(); });
+  act.appendChild(cb);
+
+  const bb = document.createElement('button');
+  bb.type = 'button'; bb.className = 'sbtn blowbtn'; bb.id = 'slimeBlow';
+  bb.addEventListener('click', function(){
+    Snd.unlock();
+    if(SL.balloon.state === 'idle') slimeBlowBalloon();
+    else if(SL.balloon.state === 'ready' || SL.balloon.state === 'inflating'){
+      const c = slimeCenter();
+      slimePopBalloon(c[0], c[1] - slimeBalloonMax() * 0.25);
+    }
+  });
+  act.appendChild(bb);
+
+  const nb = document.createElement('button');
+  nb.type = 'button'; nb.className = 'sbtn newbtn'; nb.id = 'slimeNew';
+  nb.setAttribute('aria-label', '새 슬라임으로 다시 시작');
+  nb.innerHTML = '<span aria-hidden="true">↺</span><span>새 슬라임</span>';
+  nb.addEventListener('click', function(){ Snd.unlock(); slimeResetAll(true); });
+  act.appendChild(nb);
+
+  subEl.appendChild(act);
+  slimeUpdatePanel();
+}
+
+/* ============================================================
    KEYCAPS — DOM 3D keycaps + COMBO
    ============================================================ */
 const CAP_WORDS = ['딸깍!', '딸깍', '톡!', '팟!', '톡톡', '딸깍!'];
@@ -3033,21 +4482,25 @@ stageEl.addEventListener('pointerdown', function(e){
     if(state.skin === 'starch') starchDown(e); else malDown(e);
   }
   else if(state.mode === 'wax'){ waxDown(e); }
+  else if(state.mode === 'slime'){ slimeDown(e); }
 });
 stageEl.addEventListener('pointermove', function(e){
   if(state.mode === 'malang'){
     if(state.skin === 'starch') starchMove(e); else malMove(e);
   }
+  else if(state.mode === 'slime'){ slimeMove(e); }
 });
 window.addEventListener('pointerup', function(e){
   if(state.mode === 'malang'){
     if(state.skin === 'starch') starchUp(e, false); else malUp(e, false);
   }
+  else if(state.mode === 'slime'){ slimeUp(e, false); }
 });
 window.addEventListener('pointercancel', function(e){
   if(state.mode === 'malang'){
     if(state.skin === 'starch') starchUp(e, true); else malUp(e, true);
   }
+  else if(state.mode === 'slime'){ slimeUp(e, true); }
 });
 stageEl.addEventListener('contextmenu', function(e){ e.preventDefault(); });
 /* iOS pinch zoom guard */
@@ -3061,7 +4514,8 @@ document.addEventListener('touchmove', function(e){ if(e.touches && e.touches.le
 const HINTS = {
   malang: '꾹꾹 눌러도 쭈~욱 늘려도 돼!',
   keycap: '연속으로 톡톡! 콤보에 도전해봐',
-  wax: '톡톡 두드려 왁스를 깨봐!'
+  wax: '톡톡 두드려 왁스를 깨봐!',
+  slime: '톡톡 누르면 뽀드득! 바풍 불고 가루도 뿌려봐'
 };
 const SUBOPT = {
   malang: { key: 'malang.skin', sk: 'skin', items: [['peach', '복숭아', '#ffb27a'], ['butter', '버터', '#ffdf72'], ['cloud', '구름', '#c9dcff'], ['starch', '전분', '#e5d2b1']] },
@@ -3077,6 +4531,7 @@ function syncStarchUI(){
   }
 }
 function renderSubOpts(){
+  if(state.mode === 'slime'){ renderSlimePanel(); return; }
   const cfg = SUBOPT[state.mode];
   subEl.innerHTML = '';
   cfg.items.forEach(function(it){
@@ -3119,6 +4574,7 @@ function setMode(m, save){
     } else if(M.down) malUp({ pointerId: M.pid }, true);
   }
   if(state.mode === 'keycap' && m !== 'keycap'){ releaseAllCaps(); resetCombo(); }
+  if(state.mode === 'slime' && m !== 'slime'){ slimeLeaveMode(); }
   state.mode = m;
   bodyEl.dataset.mode = m;
   modeBtns.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.mode === m ? 'true' : 'false'); });
@@ -3127,14 +4583,23 @@ function setMode(m, save){
   if(m !== 'keycap') comboEl.classList.remove('show');
   hintEl.textContent = HINTS[m];
   stickersEl.innerHTML = ''; fxEl.innerHTML = '';
+  subEl.classList.toggle('slime-sub', m === 'slime');
   if(m === 'keycap'){
     cg.clearRect(0, 0, W, H);
   } else if(m === 'malang'){
     M.wob = 0; M.wobV = 12;
   } else if(m === 'wax'){
     if(X.stage >= 4 && performance.now() - X.brokenAt > 1000) refillWax(false);
+  } else if(m === 'slime'){
+    SL.wob = 0; SL.wobV = 10;
   }
-  renderSubOpts();
+  if(m === 'slime'){
+    renderSlimePanel();
+    syncStarchUI();
+    slimeUpdateHint();
+  } else {
+    renderSubOpts();
+  }
   if(save !== false) store.set('malang.mode', m);
 }
 modeBtns.forEach(function(b){
@@ -3211,6 +4676,7 @@ function frame(ts){
     else { updateMalang(dt, ts); drawMalang(ts); }
   }
   else if(state.mode === 'wax'){ updateWax(dt, ts); drawWax(ts); }
+  else if(state.mode === 'slime'){ updateSlime(dt, ts); drawSlime(ts); }
   requestAnimationFrame(frame);
 }
 
@@ -3234,10 +4700,11 @@ window.__malang = {
   get depth(){ return M.depth; },
   get hold(){ return M.hold; },
   get dent(){ return { x: M.plx, y: M.ply }; },
+  get malPinch(){ return { two: M.two, narrow: M.narrow, anchorX: M.anchorX, anchorY: M.anchorY, ptrs: M.ptrs.size }; },
   get wob(){ return M.wob; },
   get sfx(){ return Snd.sfx(); },
   get sound(){ return Snd.info(); },
-  get vibes(){ return Haptic.log.slice(-8); },
+  get vibes(){ return Haptic.log.slice(-24); },
   get size(){ return { W: W, H: H, R: R }; },
   get stickerCount(){ return stickersEl.childElementCount; },
   get starchD(){ return { dxx: ST.dxx, dxy: ST.dxy, dyy: ST.dyy }; },
@@ -3246,7 +4713,27 @@ window.__malang = {
   get starchLive(){ return { active: ST.live.active, x: ST.live.x, y: ST.live.y, depth: ST.live.depth, size: ST.live.size }; },
   get starchResetAnim(){ return !!ST.resetAnim; },
   get starchGesture(){ return ST.gesture ? ST.gesture.type : null; },
-  get starchPointers(){ return ST.pointers.size; }
+  get starchPointers(){ return ST.pointers.size; },
+  get slimeColor(){ return SL.color; },
+  get slimePowder(){ return SL.selected; },
+  get slimeMix(){ return { glitter: SL.mix.glitter, pearl: SL.mix.pearl, snow: SL.mix.snow, star: SL.mix.star, crunch: SL.mix.crunch }; },
+  get slimeGrains(){
+    let top = 0, inn = 0, fall = 0;
+    for(let i = 0; i < SL.grains.length; i++){
+      const s = SL.grains[i].state;
+      if(s === 'top') top++; else if(s === 'in') inn++; else if(s === 'fall') fall++;
+    }
+    return { total: SL.grains.length, top: top, in: inn, fall: fall };
+  },
+  get slimeDents(){ return SL.dents.map(function(d){ return { x: d.x, y: d.y, depth: d.depth, size: d.size }; }); },
+  get slimeLive(){ return { active: SL.live.active, x: SL.live.x, y: SL.live.y, depth: SL.live.depth, size: SL.live.size }; },
+  get slimeBubbleCount(){ return SL.bubbles.length; },
+  get slimeBalloon(){ return { state: SL.balloon.state, grow: SL.balloon.grow }; },
+  get slimeGesture(){ return SL.gesture ? SL.gesture.type : null; },
+  get slimePull(){ return SL.pull.len; },
+  get slimeStats(){ const s = SL.stats; return { pops: s.pops, balloonPops: s.balloonPops, sprinkles: s.sprinkles, kneads: s.kneads, absorbed: s.absorbed, blows: s.blows, resets: s.resets }; },
+  get slimeFlashes(){ return { shards: SL.shards.length, flyBubbles: SL.flyBubbles.length, sparks: SL.sparks.length, rings: SL.rings.length }; },
+  get slimeGeom(){ const c = slimeCenter(); return { cx: c[0], cy: c[1], R: slimeRadius(), Rmax: slimeBalloonMax() }; }
 };
 })();
 </script>
