@@ -42,10 +42,17 @@ button{font:inherit; color:inherit}
   radial-gradient(85% 55% at 12% 4%, #c8f5d8 0%, rgba(200,245,216,0) 60%),
   radial-gradient(85% 55% at 92% 92%, #fff0c4 0%, rgba(255,240,196,0) 58%),
   linear-gradient(180deg, #e8fbee 0%, #f4fff0 50%, #f1fbe4 100%)}
+.bg-starch{background:
+  radial-gradient(85% 55% at 14% 4%, #e4edf7 0%, rgba(228,237,247,0) 60%),
+  radial-gradient(85% 58% at 90% 94%, #f5ead4 0%, rgba(245,234,212,0) 60%),
+  linear-gradient(180deg, #f2ede3 0%, #fffdf8 50%, #efe5d3 100%)}
 body[data-mode="malang"] .bg-malang{opacity:1}
 body[data-mode="keycap"] .bg-keycap{opacity:1}
 body[data-mode="wax"] .bg-wax{opacity:1}
+body[data-mode="malang"][data-skin="starch"] .bg-malang{opacity:0}
+body[data-mode="malang"][data-skin="starch"] .bg-starch{opacity:1}
 body[data-mode="malang"]{--c1:#ffb277; --c2:#ff9db3; --c3:#ff9463}
+body[data-mode="malang"][data-skin="starch"]{--c1:#d7c5a6; --c2:#b8cbe2; --c3:#e6b8b1}
 body[data-mode="keycap"]{--c1:#ff9dcd; --c2:#b9a4ff; --c3:#8b78ff}
 body[data-mode="wax"]{--c1:#7edb8a; --c2:#ffd66e; --c3:#38b877}
 
@@ -157,6 +164,20 @@ body[data-mode="wax"]{--c1:#7edb8a; --c2:#ffd66e; --c3:#38b877}
   transition:opacity .3s;
 }
 
+/* starch reset pill, just under the malangi */
+.reset-chip{
+  position:absolute; left:50%; bottom:6px; transform:translateX(-50%);
+  z-index:6; min-height:44px; padding:0 17px;
+  border-radius:999px; border:2px solid rgba(255,255,255,.96);
+  background:rgba(255,252,244,.86); color:#5d5042;
+  font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:14px; letter-spacing:.01em;
+  box-shadow:0 4px 12px rgba(120,100,78,.18), inset 0 1px 0 rgba(255,255,255,.9);
+  cursor:pointer; -webkit-tap-highlight-color:transparent; white-space:nowrap;
+  transition:transform .12s ease, background .15s ease;
+}
+.reset-chip:active{transform:translateX(-50%) scale(.93); background:#fff;}
+.reset-chip:focus-visible{outline:3px solid #7b5cf5; outline-offset:2px}
+
 /* combo */
 .combo{
   position:absolute; left:50%; top:30px; transform:translateX(-50%);
@@ -263,12 +284,12 @@ body[data-mode="wax"]{--c1:#7edb8a; --c2:#ffd66e; --c3:#38b877}
 }
 
 /* sub options (skins / switches / flavors) */
-.sub{flex:0 0 auto; display:flex; justify-content:center; align-items:center; gap:8px; padding:0 10px 4px; z-index:5; min-height:50px}
+.sub{flex:0 0 auto; display:flex; flex-wrap:nowrap; justify-content:center; align-items:center; gap:8px; padding:0 10px 4px; z-index:5; min-height:50px; max-width:100%}
 .chip{
   appearance:none; -webkit-appearance:none;
   border:2px solid rgba(255,255,255,.92); background:rgba(255,255,255,.55); color:#57458c;
   font-family:'Pretendard',sans-serif; font-weight:700; font-size:13px;
-  height:44px; padding:0 13px; border-radius:999px;
+  height:44px; padding:0 13px; border-radius:999px; flex:0 0 auto;
   display:inline-flex; align-items:center; gap:6px; cursor:pointer; white-space:nowrap;
   box-shadow:0 2px 6px rgba(120,90,160,.1);
   transition:transform .12s ease, background .15s, border-color .15s, box-shadow .15s;
@@ -292,10 +313,12 @@ body[data-mode="wax"]{--c1:#7edb8a; --c2:#ffd66e; --c3:#38b877}
 @media (max-width:360px){
   .date{font-size:12.5px; padding:3px 10px 4px; transform:translateX(-14px)}
   .sysbtns{gap:4px; right:-4px}
-  .chip{font-size:12px; padding:0 10px; gap:5px}
-  .sub{gap:6px}
+  .chip{font-size:12px; padding:0 9px; gap:4px; border-width:1.5px}
+  .chip .dot{width:11px; height:11px}
+  .sub{gap:5px; padding-left:7px; padding-right:7px}
   .modes{gap:4px}
   .mode{min-width:66px}
+  .reset-chip{font-size:13px; padding:0 14px}
 }
 /* short screens */
 @media (max-height:620px){
@@ -303,6 +326,7 @@ body[data-mode="wax"]{--c1:#7edb8a; --c2:#ffd66e; --c3:#38b877}
   .modes{margin-top:6px}
   .hint{display:none}
   .kboard{top:56%; width:min(70vw, 276px, 40vh)}
+  .reset-chip{bottom:2px}
 }
 </style>
 </head>
@@ -319,6 +343,7 @@ body[data-mode="wax"]{--c1:#7edb8a; --c2:#ffd66e; --c3:#38b877}
 <div class="bg bg-malang"></div>
 <div class="bg bg-keycap"></div>
 <div class="bg bg-wax"></div>
+<div class="bg bg-starch"></div>
 <div class="decor-layer" id="decor" aria-hidden="true"></div>
 
 <div class="app" id="app">
@@ -357,6 +382,7 @@ body[data-mode="wax"]{--c1:#7edb8a; --c2:#ffd66e; --c3:#38b877}
     </div>
 
     <div class="hint" id="hint">꾹꾹 눌러도 쭈~욱 늘려도 돼!</div>
+    <button type="button" class="reset-chip" id="starchReset" hidden aria-label="전분 말랑이를 동그랗게 다시 빚기">동글게 빚기</button>
 
     <div class="kboard" id="kboard" hidden>
       <button type="button" class="kcap" data-cap="0" aria-label="초코 푸딩 키캡" style="--side:#d09a74;--side2:#ad7654;--top1:#fff4e4;--top2:#f6d8bc;--rip:#ffb27a">
@@ -483,7 +509,7 @@ if(!['apple','watermelon','strawberry'].includes(state.flavor)) state.flavor = '
   const m = store.get('malang.mode', 'malang');
   if(['malang','keycap','wax'].includes(m)) state.mode = m;
 })();
-function SKIN_KEYS(){ return ['peach','butter','cloud']; }
+function SKIN_KEYS(){ return ['peach','butter','cloud','starch']; }
 
 /* ============ haptics (Android Chrome / Samsung Internet) ============ */
 const Haptic = (function(){
@@ -500,11 +526,12 @@ const Haptic = (function(){
   return {
     buzz: buzz,
     log: log,
-    startHold(skin){ buzz(skin === 'butter' ? 16 : (skin === 'cloud' ? 6 : 10)); },      // 누르기 시작 (피부별)
-    holdPulse(skin, d){ buzz(skin === 'butter' ? (d > 0.6 ? [10, 26, 12] : 9) : (skin === 'cloud' ? 5 : 7)); }, // 꾹꾹 눌리는 동안
-    rub(skin){ buzz(skin === 'butter' ? 5 : (skin === 'cloud' ? 3 : 4)); },               // 비비기
-    pull(skin){ buzz(skin === 'butter' ? 18 : (skin === 'cloud' ? 8 : 14)); },            // 쭈~욱 당길 때
-    snap(skin){ buzz(skin === 'butter' ? [14, 44, 28] : (skin === 'cloud' ? [8, 16, 10] : [12, 22, 20])); }, // 놓을 때 통통
+    startHold(skin){ buzz(skin === 'butter' ? 16 : (skin === 'cloud' ? 6 : (skin === 'starch' ? 24 : 10))); },      // 누르기 시작 (피부별)
+    holdPulse(skin, d){ buzz(skin === 'butter' ? (d > 0.6 ? [10, 26, 12] : 9) : (skin === 'cloud' ? 5 : (skin === 'starch' ? (d > 0.6 ? [18, 24, 16] : 16) : 7))); }, // 꾹꾹 눌리는 동안
+    rub(skin){ buzz(skin === 'butter' ? 5 : (skin === 'cloud' ? 3 : (skin === 'starch' ? 8 : 4))); },               // 비비기
+    pull(skin){ buzz(skin === 'butter' ? 18 : (skin === 'cloud' ? 8 : (skin === 'starch' ? 20 : 14))); },            // 쭈~욱 당길 때
+    snap(skin){ buzz(skin === 'butter' ? [14, 44, 28] : (skin === 'cloud' ? [8, 16, 10] : (skin === 'starch' ? [20, 32, 16] : [12, 22, 20]))); }, // 놓을 때 통통
+    starchReset(){ buzz([16, 28, 18]); },  // 전분: 동글게 빚기
     keyTap(){ buzz(12); },                 // 키캡 딸깍
     waxCrack(){ buzz(20); },               // 왁뿌볼 금가기
     waxBreak(){ buzz(45); }                // 왁뿌볼 완전 파손
@@ -734,16 +761,61 @@ const Snd = (function(){
     tone(t, { type: 'sine', f0: 540, f1: 390, bend: 0.16, decay: 0.19, gain: 0.2 + 0.05 * press, attack: 0.02 });
     tone(t + 0.045, { type: 'triangle', f0: 760, f1: 1080, bend: 0.14, decay: 0.2, gain: 0.075, attack: 0.03 });
   }
-  function squishPress(skin){ skin = skin || state.skin; note('press:' + skin); const c = ok(); if(!c) return; const t = now(); if(skin === 'butter') malButterPress(t); else if(skin === 'cloud') malCloudPress(t); else malPeachPress(t); }
-  function squishHold(skin, d){ note('hold:' + skin); const c = ok(); if(!c) return; const t = now(); if(skin === 'butter') malButterHold(t, d); else if(skin === 'cloud') malCloudHold(t, d); else malPeachHold(t, d); }
-  function squishStretch(skin, s){ note('stretch:' + skin); const c = ok(); if(!c) return; const t = now(); if(skin === 'butter') malButterStretch(t, s); else if(skin === 'cloud') malCloudStretch(t, s); else malPeachStretch(t, s); }
-  function squishRelease(skin, s, d){ note('release:' + skin); const c = ok(); if(!c) return; const t = now(); if(skin === 'butter') malButterRelease(t, s || 0, d || 0); else if(skin === 'cloud') malCloudRelease(t, s || 0, d || 0); else malPeachRelease(t, s || 0, d || 0); }
+  /* 전분: 보송보송 바스락 + 사각사각 갈리는 소리 + 묵직한 꾹 */
+  function malStarchCrackle(t, count, spread, gainBase, bright){
+    for(let i = 0; i < count; i++){
+      const tt = t + Math.random() * spread;
+      const f = bright ? (3300 + Math.random() * 1900) : (2200 + Math.random() * 1500);
+      burst(tt, { type: 'bandpass', freq: jit(f, 0.12), q: 1.5 + Math.random() * 1.7, decay: 0.016 + Math.random() * 0.028, gain: gainBase * (0.65 + Math.random() * 0.65), attack: 0.0012, rate: 1.02 + Math.random() * 0.36 });
+    }
+  }
+  function malStarchPress(t){
+    tone(t, { type: 'sine', f0: jit(158), f1: 72, bend: 0.15, decay: 0.19, gain: 0.44, attack: 0.004 });
+    tone(t + 0.004, { type: 'triangle', f0: jit(98), f1: 64, bend: 0.18, decay: 0.16, gain: 0.2, attack: 0.006 });
+    burst(t, { type: 'lowpass', freq: 520, freqEnd: 190, q: 0.9, decay: 0.2, gain: 0.32, attack: 0.006 });
+    malStarchCrackle(t + 0.008, 8, 0.085, 0.22, true);
+    burst(t + 0.02, { type: 'bandpass', freq: 2400, freqEnd: 1500, q: 0.7, decay: 0.13, gain: 0.12, attack: 0.01, rate: 1.1 });
+  }
+  function malStarchHold(t, d){
+    tone(t, { type: 'sine', f0: jit(112), f1: 72, bend: 0.18, decay: 0.16, gain: 0.05 + 0.09 * d, attack: 0.02 });
+    burst(t, { type: 'lowpass', freq: 460, freqEnd: 220, q: 0.8, decay: 0.15, gain: 0.04 + 0.09 * d, attack: 0.03 });
+    malStarchCrackle(t + 0.004, 5, 0.11, 0.055 + 0.05 * d, true);
+  }
+  function malStarchStretch(t, s){
+    burst(t, { type: 'bandpass', freq: 1500 + 500 * s, freqEnd: 2700 + 700 * s, q: 0.85, decay: 0.11, gain: 0.09 + 0.15 * s, attack: 0.012, rate: 1.08 });
+    malStarchCrackle(t + 0.006, 9, 0.16, 0.09 + 0.1 * s, true);
+    tone(t + 0.004, { type: 'sine', f0: 120 + 40 * s, f1: 180 + 60 * s, bend: 0.08, decay: 0.08, gain: 0.04 + 0.06 * s, attack: 0.014 });
+  }
+  function malStarchRelease(t, s, d){
+    const press = Math.max(0.2, d || 0);
+    tone(t, { type: 'sine', f0: 230 + 30 * press, f1: 118, bend: 0.16, decay: 0.14, gain: 0.22 + 0.08 * press, attack: 0.004 });
+    burst(t, { type: 'lowpass', freq: 540, freqEnd: 180, q: 0.9, decay: 0.16, gain: 0.18 + 0.08 * press, attack: 0.006 });
+    malStarchCrackle(t + 0.008, 7, 0.13, 0.12 + 0.05 * (s || 0), false);
+    burst(t + 0.04, { type: 'bandpass', freq: 2100, freqEnd: 3200, q: 0.7, decay: 0.15, gain: 0.08 + 0.04 * (s || 0), attack: 0.02, rate: 1.05 });
+  }
+  function starchResetSound(){
+    note('reset:starch');
+    const c = ok(); if(!c) return;
+    const t = now();
+    burst(t, { type: 'bandpass', freq: 800, freqEnd: 2600, q: 0.7, decay: 0.28, gain: 0.12, attack: 0.04, rate: 1.05 });
+    malStarchCrackle(t + 0.03, 6, 0.16, 0.07, true);
+    tone(t, { type: 'sine', f0: 300, f1: 520, bend: 0.16, decay: 0.16, gain: 0.18, attack: 0.02 });
+    tone(t + 0.09, { type: 'triangle', f0: 440, f1: 660, bend: 0.12, decay: 0.15, gain: 0.09, attack: 0.02 });
+  }
+  function squishPress(skin){ skin = skin || state.skin; note('press:' + skin); const c = ok(); if(!c) return; const t = now(); if(skin === 'butter') malButterPress(t); else if(skin === 'cloud') malCloudPress(t); else if(skin === 'starch') malStarchPress(t); else malPeachPress(t); }
+  function squishHold(skin, d){ note('hold:' + skin); const c = ok(); if(!c) return; const t = now(); if(skin === 'butter') malButterHold(t, d); else if(skin === 'cloud') malCloudHold(t, d); else if(skin === 'starch') malStarchHold(t, d); else malPeachHold(t, d); }
+  function squishStretch(skin, s){ note('stretch:' + skin); const c = ok(); if(!c) return; const t = now(); if(skin === 'butter') malButterStretch(t, s); else if(skin === 'cloud') malCloudStretch(t, s); else if(skin === 'starch') malStarchStretch(t, s); else malPeachStretch(t, s); }
+  function squishRelease(skin, s, d){ note('release:' + skin); const c = ok(); if(!c) return; const t = now(); if(skin === 'butter') malButterRelease(t, s || 0, d || 0); else if(skin === 'cloud') malCloudRelease(t, s || 0, d || 0); else if(skin === 'starch') malStarchRelease(t, s || 0, d || 0); else malPeachRelease(t, s || 0, d || 0); }
   function squishRub(skin){
     note('rub:' + skin);
     const c = ok(); if(!c) return;
     const t = now();
     if(skin === 'butter'){ burst(t, { type: 'lowpass', freq: 520, q: 1.2, decay: 0.04, gain: 0.09, attack: 0.012, rate: 0.8 }); }
     else if(skin === 'cloud'){ burst(t, { type: 'bandpass', freq: 2600, q: 0.7, decay: 0.04, gain: 0.055, attack: 0.012, rate: 1.1 }); }
+    else if(skin === 'starch'){
+      burst(t, { type: 'bandpass', freq: 3100, q: 1.4, decay: 0.035, gain: 0.075, attack: 0.004, rate: 1.15 });
+      malStarchCrackle(t + 0.005, 3, 0.05, 0.05, true);
+    }
     else { burst(t, { type: 'bandpass', freq: 1700, freqEnd: 1100, q: 3.2, decay: 0.03, gain: 0.075, attack: 0.006 }); }
   }
 
@@ -801,7 +873,7 @@ const Snd = (function(){
   function info(){
     return { hasAC: !!AC, ctx: !!ctx, ctxState: ctx ? ctx.state : null, enabled: enabled, level: level };
   }
-  return { unlock, setEnabled, setVol, keyDown, keyUp, squishPress, squishHold, squishStretch, squishRelease, rub: squishRub, waxCrack, waxBreak, waxRefill, chime, tick, info, sfx: function(){ return sfx.slice(-14); } };
+  return { unlock, setEnabled, setVol, keyDown, keyUp, squishPress, squishHold, squishStretch, squishRelease, rub: squishRub, starchReset: starchResetSound, waxCrack, waxBreak, waxRefill, chime, tick, info, sfx: function(){ return sfx.slice(-14); } };
 })();
 
 /* ============ DOM refs ============ */
@@ -813,6 +885,7 @@ const cv = $('#toyCanvas'), cg = cv.getContext('2d');
 const kbEl = $('#kboard');
 const comboEl = $('#combo'), cnumEl = $('#comboNum'), cwordEl = $('#comboWord');
 const hintEl = $('#hint');
+const resetEl = $('#starchReset');
 const stickersEl = $('#stickers'), fxEl = $('#fx');
 const subEl = $('#subOpts');
 const modeBtns = $$('.mode');
@@ -987,6 +1060,20 @@ const SKINS = {
     ink: '#3f4a86', blushRGB: '255,150,190', tongue: '#ff9fb8',
     spark: ['#ffffff', '#ffe27a', '#b9d4ff'], shadow: 'rgba(70,90,150,',
     outline: 'rgba(255,255,255,.78)'
+  },
+  starch: {
+    kind: 'starch',
+    phys: {
+      depthK: 190, depthC: 16, relDepthK: 58, relDepthC: 11.5,
+      stretchKd: 210, stretchCd: 18, stretchKr: 120, stretchCr: 9,
+      wobK: 82, wobC: 8.2, wobKick: 0.72, holdTime: 0.58
+    },
+    shape: { kind: 'round', sqX: 0.045, sqY: -0.055, bulge: 0.035 },
+    dent: { size: 0.34, dark: '132,112,88', rim: 0.58 },
+    rim: 'rgba(176,156,126,.22)', rimSoft: 'rgba(176,156,126,.09)',
+    ink: '#55483c', blushRGB: '255,164,154', tongue: '#f1a79f',
+    spark: ['#ffffff', '#fff4dc', '#ead8ba'], shadow: 'rgba(122,102,78,',
+    outline: 'rgba(255,253,247,.94)'
   }
 };
 const M = {
@@ -1001,6 +1088,17 @@ const M = {
   lastHoldSnd: 0, lastHoldBuzz: 0, lastRubSnd: 0,
   sparks: [], ripples: [],
   blinkUntil: 0, nextBlink: 1500, winkUntil: 0, happyUntil: 0
+};
+
+/* 전분 말랑이 전용 상태 — 누른 자국·늘어난 모양이 손을 떼도 그대로 남는다 */
+const ST = {
+  dxx: 1, dxy: 0, dyy: 1,
+  lobes: [], dents: [],
+  pointers: new Map(), gesture: null,
+  live: { active: false, x: 0, y: 0, depth: 0.42, size: 0.24 },
+  resetAnim: null,
+  lastTap: { t: -1e9, x: 0, y: 0 },
+  lastHoldSnd: 0, lastHoldBuzz: 0
 };
 
 /* deterministic surface textures (fuzz / powder / twinkles) */
@@ -1020,6 +1118,25 @@ const TEX = (function(){
     glints.push({ x: x, y: y, r: 0.032 + rnd() * 0.038, ph: rnd() * 6.28 });
   }
   return { fuzz: fuzz, powder: powder, glints: glints };
+})();
+
+/* deterministic starch powder grain texture */
+const STARCH_TEX = (function(){
+  const rnd = mulberry32(20261229);
+  const grains = [], clumps = [], dust = [];
+  for(let i = 0; i < 260; i++){
+    const [x, y] = diskPoint(rnd, 0.98);
+    grains.push({ x: x, y: y, r: 0.0035 + rnd() * 0.0075, a: 0.16 + rnd() * 0.42, w: rnd() < 0.28 });
+  }
+  for(let i = 0; i < 26; i++){
+    const [x, y] = diskPoint(rnd, 0.86);
+    clumps.push({ x: x, y: y, r: 0.055 + rnd() * 0.12, a: 0.055 + rnd() * 0.12, warm: i % 3 === 0 });
+  }
+  for(let i = 0; i < 24; i++){
+    const [x, y] = diskPoint(rnd, 0.99);
+    dust.push({ x: x, y: y, r: 0.006 + rnd() * 0.012, a: 0.2 + rnd() * 0.3, ph: rnd() * 6.28 });
+  }
+  return { grains: grains, clumps: clumps, dust: dust };
 })();
 
 function malCenter(){ return [W / 2, H * 0.50]; }
@@ -1042,6 +1159,413 @@ function unitOutline(th, sk){
     return 1 + 0.10 * Math.pow(a, 0.62) * (1 + 0.16 * Math.cos(th * 2 + 1.0));
   }
   return 1;
+}
+
+/* ============ 전분 말랑이: 소성 변형 helpers ============ */
+function starchCopyD(){ return { dxx: ST.dxx, dxy: ST.dxy, dyy: ST.dyy }; }
+function starchClamp(){
+  let dxx = ST.dxx, dxy = ST.dxy, dyy = ST.dyy;
+  const tr = 0.5 * (dxx + dyy), det = dxx * dyy - dxy * dxy;
+  let disc = tr * tr - det; if(disc < 0) disc = 0;
+  const root = Math.sqrt(disc);
+  let l1 = tr + root, l2 = tr - root;
+  if(!isFinite(l1)) l1 = 1; if(!isFinite(l2)) l2 = 1;
+  if(l2 < 0.58 || l1 > 2.05){
+    l1 = clamp(l1, 0.58, 2.05);
+    l2 = clamp(l2, 0.58, 2.05);
+    const ph = 0.5 * Math.atan2(2 * dxy, dxx - dyy);
+    const co = Math.cos(ph), si = Math.sin(ph);
+    ST.dxx = l1 * co * co + l2 * si * si;
+    ST.dxy = (l1 - l2) * si * co;
+    ST.dyy = l1 * si * si + l2 * co * co;
+  }
+}
+function starchApplyStretch(axis, f, base){
+  const co = Math.cos(axis), si = Math.sin(axis);
+  const a = 1 + (f - 1) * co * co, b = (f - 1) * co * si, d = 1 + (f - 1) * si * si;
+  const B = base || { dxx: ST.dxx, dxy: ST.dxy, dyy: ST.dyy };
+  const n11 = a * B.dxx + b * B.dxy, n12 = a * B.dxy + b * B.dyy;
+  const n21 = b * B.dxx + d * B.dxy, n22 = b * B.dxy + d * B.dyy;
+  ST.dxx = n11; ST.dxy = (n12 + n21) * 0.5; ST.dyy = n22;
+  starchClamp();
+  starchConstrainToStage();
+}
+function starchScaleStrain(s){
+  s = clamp(s, 0.02, 1);
+  const dxx = ST.dxx, dxy = ST.dxy, dyy = ST.dyy;
+  const tr = 0.5 * (dxx + dyy), det = dxx * dyy - dxy * dxy;
+  const root = Math.sqrt(Math.max(0, tr * tr - det));
+  let l1 = clamp(tr + root, 0.58, 2.05), l2 = clamp(tr - root, 0.58, 2.05);
+  l1 = 1 + (l1 - 1) * s; l2 = 1 + (l2 - 1) * s;
+  const ph = 0.5 * Math.atan2(2 * dxy, dxx - dyy);
+  const co = Math.cos(ph), si = Math.sin(ph);
+  ST.dxx = l1 * co * co + l2 * si * si;
+  ST.dxy = (l1 - l2) * si * co;
+  ST.dyy = l1 * si * si + l2 * co * co;
+  for(let i = 0; i < ST.lobes.length; i++) ST.lobes[i].len *= s;
+}
+function starchExtents(){
+  let mx = 0, my = 0;
+  const N = 72;
+  for(let i = 0; i < N; i++){
+    const th = i / N * Math.PI * 2;
+    const co = Math.cos(th), si = Math.sin(th);
+    let x = ST.dxx * co + ST.dxy * si;
+    let y = ST.dxy * co + ST.dyy * si;
+    if(ST.lobes.length){
+      let lk = 0;
+      for(let j = 0; j < ST.lobes.length; j++){
+        const l = ST.lobes[j];
+        const d = angDiff(th, l.ang);
+        lk += l.len * Math.exp(-(d * d) / (2 * l.width * l.width));
+      }
+      x *= (1 + lk); y *= (1 + lk);
+    }
+    if(Math.abs(x) > mx) mx = Math.abs(x);
+    if(Math.abs(y) > my) my = Math.abs(y);
+  }
+  return [mx, my];
+}
+function starchConstrainToStage(){
+  if(!W || !H || !R) return;
+  const limX = Math.max(1.06, (W * 0.5 - 9) / R);
+  const limY = Math.max(1.06, Math.min(1.65, (H * 0.5 - 8) / R));
+  for(let it = 0; it < 8; it++){
+    const ex = starchExtents();
+    const exX = ex[0], exY = ex[1];
+    if(exX <= limX + 0.002 && exY <= limY + 0.002) break;
+    const sX = exX > limX ? Math.max(0, (limX - 1) / Math.max(0.001, exX - 1)) : 1;
+    const sY = exY > limY ? Math.max(0, (limY - 1) / Math.max(0.001, exY - 1)) : 1;
+    let s = Math.min(sX, sY);
+    if(s > 0.999) s = 0.96;
+    if(s < 0.02) s = 0.02;
+    starchScaleStrain(s);
+  }
+}
+function starchFinishReset(){
+  ST.dxx = 1; ST.dxy = 0; ST.dyy = 1;
+  ST.lobes = []; ST.dents = []; ST.resetAnim = null;
+}
+function starchClearState(){
+  ST.pointers.clear();
+  ST.gesture = null;
+  ST.live.active = false;
+  ST.lastTap = { t: -1e9, x: 0, y: 0 };
+  ST.lastHoldSnd = 0; ST.lastHoldBuzz = 0;
+  starchFinishReset();
+}
+function starchScreenToLocal(sx, sy){
+  const c = malCenter();
+  const px = (sx - c[0]) / R, py = (sy - c[1]) / R;
+  const det = ST.dxx * ST.dyy - ST.dxy * ST.dxy;
+  if(Math.abs(det) < 1e-4){
+    const rr = Math.hypot(px, py);
+    return { x: px, y: py, r: rr };
+  }
+  const u = (ST.dyy * px - ST.dxy * py) / det;
+  const v = (-ST.dxy * px + ST.dxx * py) / det;
+  return { x: u, y: v, r: Math.hypot(u, v) };
+}
+function starchLocalToScreen(lx, ly){
+  const c = malCenter();
+  return [c[0] + (ST.dxx * lx + ST.dxy * ly) * R, c[1] + (ST.dxy * lx + ST.dyy * ly) * R];
+}
+function starchSilhouetteRadius(th){
+  let reach = 1;
+  for(let i = 0; i < ST.lobes.length; i++){
+    const l = ST.lobes[i];
+    const d = angDiff(th, l.ang);
+    reach += l.len * Math.exp(-(d * d) / (2 * l.width * l.width));
+  }
+  return reach;
+}
+function starchInside(loc){
+  const th = Math.atan2(loc.y, loc.x);
+  return loc.r <= starchSilhouetteRadius(th) + 0.08;
+}
+function starchPressDepth(hold){
+  const k = clamp(hold / 0.58, 0, 1);
+  return 0.48 + 0.52 * Math.pow(k, 0.58);
+}
+function starchAddDent(local, depth, size){
+  if(!local || !isFinite(local.x) || !isFinite(local.y)) return;
+  const th = Math.atan2(local.y, local.x);
+  const reach = starchSilhouetteRadius(th);
+  const maxR = Math.max(0.18, reach - 0.10);
+  let lx = local.x, ly = local.y;
+  const rr = Math.hypot(lx, ly);
+  if(rr > maxR && rr > 0){ lx *= maxR / rr; ly *= maxR / rr; }
+  ST.dents.push({ x: lx, y: ly, size: clamp(size, 0.16, 0.5), depth: clamp(depth, 0.2, 1.12), t: performance.now() });
+  if(ST.dents.length > 10) ST.dents.shift();
+}
+function starchReset(play){
+  ST.live.active = false;
+  const fromD = starchCopyD();
+  const fromLobes = ST.lobes.map(function(l){ return { ang: l.ang, len: l.len, width: l.width }; });
+  const fromDents = ST.dents.map(function(d){ return { x: d.x, y: d.y, size: d.size, depth: d.depth }; });
+  ST.resetAnim = { t: 0, dur: 0.44, fromD: fromD, fromLobes: fromLobes, fromDents: fromDents };
+  if(play){
+    Snd.starchReset();
+    Haptic.starchReset();
+    const c = malCenter();
+    addSticker('동글~', c[0], c[1] - R * 0.78, { size: 26, color: '#9a7b58', rise: 98 });
+    M.wobV += 7.5;
+    M.ripples.push({ x: c[0], y: c[1], t: 0 });
+  }
+}
+function starchDown(e){
+  if(M.down) return;
+  e.preventDefault();
+  if(e.target && e.target.closest && e.target.closest('#starchReset')) return;
+  const p = stagePos(e), x = p[0], y = p[1];
+  const now = performance.now();
+  if(ST.resetAnim) starchFinishReset();
+  ST.pointers.set(e.pointerId, { id: e.pointerId, x: x, y: y, startX: x, startY: y, startT: now, moved: 0 });
+  try{ stageEl.setPointerCapture(e.pointerId); }catch(_){}
+
+  if(ST.pointers.size === 2){
+    if(ST.gesture && ST.gesture.type === 'press') ST.live.active = false;
+    ST.lobes = ST.lobes.filter(function(l){ return l.len > 0.001; });
+    const pts = Array.from(ST.pointers.values());
+    const dist = Math.max(1, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y));
+    ST.gesture = { type: 'pinch', ids: [pts[0].id, pts[1].id], lastDist: dist, moved: 0, lastSnd: now, lastBuzz: now };
+    Snd.squishStretch('starch', 0.4);
+    Haptic.pull('starch');
+    addSticker(pick(['양쪽으로 쭈~욱', '두 손가락!', '쭈욱 늘려봐']), x, Math.min(pts[0].y, pts[1].y) - 22, { size: 19, color: '#907455' });
+    return;
+  }
+  if(ST.pointers.size > 2) return;
+
+  const last = ST.lastTap;
+  if(now - last.t < 340 && Math.hypot(x - last.x, y - last.y) < 38){
+    ST.lastTap = { t: -1e9, x: 0, y: 0 };
+    ST.gesture = { type: 'reset', id: e.pointerId };
+    ST.live.active = false;
+    starchReset(true);
+    return;
+  }
+
+  const loc = starchScreenToLocal(x, y);
+  if(!starchInside(loc)){ ST.pointers.delete(e.pointerId); return; }
+
+  Snd.squishPress('starch');
+  Haptic.startHold('starch');
+  M.ripples.push({ x: x, y: y, t: 0 });
+  ST.lastHoldSnd = now; ST.lastHoldBuzz = now;
+
+  if(loc.r > 0.60){
+    const c = malCenter();
+    const ang = Math.atan2(y - c[1], x - c[0]);
+    let lobe = null, best = 0.62;
+    for(let i = 0; i < ST.lobes.length; i++){
+      const dl = Math.abs(angDiff(ST.lobes[i].ang, ang));
+      if(dl < best){ best = dl; lobe = ST.lobes[i]; }
+    }
+    if(!lobe){
+      lobe = { ang: ang, len: 0, width: 0.46 };
+      ST.lobes.push(lobe);
+      if(ST.lobes.length > 5) ST.lobes.shift();
+    } else {
+      lobe.ang = ang; lobe.width = 0.46;
+    }
+    ST.gesture = {
+      type: 'edge', id: e.pointerId, startX: x, startY: y, ang: ang,
+      startRadial: ((x - c[0]) * Math.cos(ang) + (y - c[1]) * Math.sin(ang)) / R,
+      baseD: starchCopyD(), lobe: lobe, baseLen: lobe.len || 0,
+      moved: 0, lastSnd: now, lastBuzz: 0, lastStick: now
+    };
+    ST.live.active = false;
+    return;
+  }
+
+  ST.gesture = { type: 'press', id: e.pointerId, startX: x, startY: y, startT: now, moved: 0, lastRub: now };
+  ST.live = { active: true, x: loc.x, y: loc.y, depth: 0.42, size: 0.24 };
+  addSticker(pick(['꾹꾹', '보송', '백옥', '말랑']), x + (Math.random() * 14 - 7), y - 24, { size: 19, color: '#8d7253' });
+}
+function starchMove(e){
+  const p = ST.pointers.get(e.pointerId);
+  if(!p) return;
+  const pos = stagePos(e), x = pos[0], y = pos[1];
+  p.moved += Math.hypot(x - p.x, y - p.y); p.x = x; p.y = y;
+  const g = ST.gesture; if(!g) return;
+  const now = performance.now();
+
+  if(g.type === 'pinch'){
+    if(g.ids.indexOf(e.pointerId) < 0) return;
+    const a = ST.pointers.get(g.ids[0]), b = ST.pointers.get(g.ids[1]);
+    if(!a || !b) return;
+    const dist = Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
+    let ratio = dist / g.lastDist;
+    if(!isFinite(ratio) || ratio <= 0) ratio = 1;
+    ratio = clamp(ratio, 0.88, 1.14);
+    g.lastDist = dist;
+    if(Math.abs(ratio - 1) > 0.0006){
+      const axis = Math.atan2(b.y - a.y, b.x - a.x);
+      starchApplyStretch(axis, ratio);
+      if(now - g.lastSnd > 95){ g.lastSnd = now; Snd.squishStretch('starch', clamp(Math.abs(Math.log(ratio)) * 5, 0.15, 1)); }
+      if(now - g.lastBuzz > 260){ g.lastBuzz = now; Haptic.pull('starch'); }
+    }
+    return;
+  }
+  if(!g.id || g.id !== e.pointerId) return;
+
+  if(g.type === 'edge'){
+    const c = malCenter();
+    const co = Math.cos(g.ang), si = Math.sin(g.ang);
+    const radial = ((x - c[0]) * co + (y - c[1]) * si) / R;
+    const dOut = radial - g.startRadial;
+    g.moved = Math.max(g.moved, Math.hypot(x - g.startX, y - g.startY));
+    const f = clamp(1 + 0.68 * dOut, 0.52, 2.02);
+    g.lobe.len = clamp(g.baseLen + 0.68 * dOut, 0, 0.95);
+    starchApplyStretch(g.ang, f, g.baseD);
+    if(g.moved > 6){
+      if(now - g.lastSnd > 85 && Math.abs(dOut) >= 0.02){
+        g.lastSnd = now;
+        Snd.squishStretch('starch', clamp(Math.abs(dOut) * 1.35, 0.15, 1));
+      }
+      if(now - g.lastBuzz > 280){ g.lastBuzz = now; Haptic.pull('starch'); }
+      if(dOut > 0.16 && now - g.lastStick > 480){
+        g.lastStick = now;
+        addSticker(pick(dOut > 0.5 ? ['쭈~우욱!', '늘어~!'] : ['쭈~욱', '쭈욱']), x, y - 20, { size: 20, color: '#907455' });
+      }
+    }
+    return;
+  }
+
+  if(g.type === 'press'){
+    const loc = starchScreenToLocal(x, y);
+    const th = Math.atan2(loc.y, loc.x);
+    const reach = starchSilhouetteRadius(th);
+    let lx = loc.x, ly = loc.y;
+    if(loc.r > reach - 0.10 && loc.r > 0){
+      const k = Math.max(0.08, reach - 0.10) / loc.r;
+      lx *= k; ly *= k;
+    }
+    ST.live.x = lx; ST.live.y = ly;
+    g.moved = Math.max(g.moved, Math.hypot(x - g.startX, y - g.startY));
+    if(g.moved > 3 && now - g.lastRub > 150){ g.lastRub = now; Snd.rub('starch'); Haptic.rub('starch'); }
+  }
+}
+function starchUp(e, cancel){
+  if(!ST.pointers.has(e.pointerId)) return;
+  ST.pointers.delete(e.pointerId);
+  const g = ST.gesture; if(!g) return;
+  const now = performance.now();
+
+  if(g.type === 'pinch'){
+    if(g.ids.indexOf(e.pointerId) >= 0){
+      ST.gesture = { type: 'wait' };
+      if(!cancel){
+        Snd.squishRelease('starch', 0.35, 0.2);
+        Haptic.snap('starch');
+        const c = malCenter();
+        malSparks(c[0], c[1], 5, 0.8);
+        addSticker(pick(['쭈~욱 유지!', '모양 완성!']), c[0], c[1] - R * 0.72, { size: 22, color: '#907455' });
+      }
+    }
+    return;
+  }
+  if(g.type === 'wait'){
+    if(ST.pointers.size === 0) ST.gesture = null;
+    return;
+  }
+  if(g.type === 'reset'){
+    if(ST.pointers.size === 0) ST.gesture = null;
+    return;
+  }
+  if(g.id !== e.pointerId) return;
+
+  if(g.type === 'press'){
+    if(cancel){ ST.live.active = false; ST.gesture = null; return; }
+    const hold = (now - g.startT) / 1000;
+    const depth = Math.max(ST.live.depth, starchPressDepth(hold));
+    const size = Math.max(ST.live.size, 0.24 + 0.13 * depth);
+    const loc = { x: ST.live.x, y: ST.live.y };
+    starchAddDent(loc, depth, size);
+    ST.live.active = false;
+    Snd.squishRelease('starch', 0.1, depth);
+    Haptic.snap('starch');
+    const lp = starchLocalToScreen(loc.x, loc.y);
+    malSparks(lp[0], lp[1], 4 + Math.round(depth * 3), 0.6);
+    M.ripples.push({ x: lp[0], y: lp[1], t: 0 });
+    M.winkUntil = now + 220; M.happyUntil = now + 420;
+    addSticker(pick(['꾹!', '자국 완성', '보송!']), lp[0] + (Math.random() * 16 - 8), lp[1] - 22, { size: 21, color: '#8d7253' });
+    if(hold < 0.32 && g.moved < 14) ST.lastTap = { t: now, x: g.startX, y: g.startY };
+    ST.gesture = null;
+    return;
+  }
+
+  if(g.type === 'edge'){
+    if(cancel){ ST.gesture = null; return; }
+    if(g.moved < 8){
+      const loc = starchScreenToLocal(g.startX, g.startY);
+      const depth = 0.55, size = 0.24 + 0.13 * depth;
+      starchAddDent(loc, depth, size);
+      ST.live.active = false;
+      Snd.squishRelease('starch', 0.1, depth);
+      Haptic.snap('starch');
+      const lp = starchLocalToScreen(loc.x, loc.y);
+      malSparks(lp[0], lp[1], 4, 0.6);
+      if(g.moved < 14) ST.lastTap = { t: now, x: g.startX, y: g.startY };
+    } else {
+      Snd.squishRelease('starch', 0.5, 0.25);
+      Haptic.snap('starch');
+      const c = malCenter();
+      malSparks(c[0], c[1], 6, 1.0);
+      addSticker(pick(['쭈~욱 완성!', '모양 유지!']), c[0], c[1] - R * 0.75, { size: 22, color: '#907455' });
+      M.winkUntil = now + 220; M.happyUntil = now + 420;
+      ST.lastTap = { t: -1e9, x: 0, y: 0 };
+    }
+    ST.lobes = ST.lobes.filter(function(l){ return l.len > 0.001; });
+    ST.gesture = null;
+  }
+}
+function updateStarch(dt, now){
+  if(ST.resetAnim){
+    const a = ST.resetAnim;
+    a.t += dt;
+    const k = clamp(a.t / a.dur, 0, 1);
+    const e = k * k * (3 - 2 * k);
+    ST.dxx = a.fromD.dxx * (1 - e) + e;
+    ST.dxy = a.fromD.dxy * (1 - e);
+    ST.dyy = a.fromD.dyy * (1 - e) + e;
+    ST.lobes = a.fromLobes.map(function(l){ return { ang: l.ang, len: l.len * (1 - e), width: l.width }; });
+    if(ST.lobes.some(function(l){ return l.len <= 0.001; })) ST.lobes = ST.lobes.filter(function(l){ return l.len > 0.001; });
+    ST.dents = a.fromDents.map(function(d){ return { x: d.x, y: d.y, size: d.size * (1 - 0.25 * e), depth: d.depth * (1 - e) }; });
+    if(k >= 1){
+      ST.dxx = 1; ST.dxy = 0; ST.dyy = 1;
+      ST.lobes = []; ST.dents = []; ST.resetAnim = null;
+    }
+  }
+
+  const ph = SKINS.starch.phys;
+  const h = dt / 2;
+  for(let i = 0; i < 2; i++){
+    M.wobV += (-ph.wobK * M.wob - ph.wobC * M.wobV) * h;
+    M.wob += M.wobV * h;
+  }
+
+  if(ST.live.active && ST.gesture && ST.gesture.type === 'press'){
+    const hold = (now - ST.gesture.startT) / 1000;
+    const target = starchPressDepth(hold);
+    ST.live.depth += (target - ST.live.depth) * Math.min(1, dt * 16);
+    ST.live.size = 0.24 + 0.13 * ST.live.depth;
+    if(ST.live.depth > 0.22 && now - ST.lastHoldSnd > 285){ ST.lastHoldSnd = now; Snd.squishHold('starch', ST.live.depth); }
+    if(ST.live.depth > 0.28 && now - ST.lastHoldBuzz > 245){ ST.lastHoldBuzz = now; Haptic.holdPulse('starch', ST.live.depth); }
+  }
+
+  for(let i = M.sparks.length - 1; i >= 0; i--){
+    const p = M.sparks[i];
+    p.life -= dt;
+    if(p.life <= 0){ M.sparks.splice(i, 1); continue; }
+    p.vy += p.g * dt; p.vx *= (1 - 1.4 * dt); p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+  }
+  for(let i = M.ripples.length - 1; i >= 0; i--){
+    const r = M.ripples[i];
+    r.t += dt;
+    if(r.t > 0.5) M.ripples.splice(i, 1);
+  }
+  if(now > M.nextBlink){ M.blinkUntil = now + 130; M.nextBlink = now + 2200 + Math.random() * 2600; }
 }
 
 function malDown(e){
@@ -1564,6 +2088,255 @@ function drawCloudBody(c, sk, R, depth, dp, L, s, now, lx, ly){
 
   drawFace(c, sk, R, dp, s, L, now, 0, 0);
   drawDent(c, sk, R, dp, lx, ly, now);
+}
+
+/* ---- 전분: 뽀얀 백옥/아이보리 파우더 스퀴시 ---- */
+function drawStarchDent(c, x, y, rad, depth, now){
+  if(depth < 0.015 || rad <= 0.5) return;
+  const dp = clamp(depth, 0, 1.15);
+
+  /* 눌린 자리 주변으로 밀려 올라온 보송한 가루 턱 */
+  const lip = c.createRadialGradient(x, y, rad * 0.68, x, y, rad * 1.48);
+  lip.addColorStop(0, 'rgba(255,255,255,0)');
+  lip.addColorStop(0.3, 'rgba(255,255,255,' + (0.26 * dp).toFixed(3) + ')');
+  lip.addColorStop(0.62, 'rgba(255,255,255,' + (0.14 * dp).toFixed(3) + ')');
+  lip.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = lip;
+  c.beginPath(); c.arc(x, y, rad * 1.48, 0, Math.PI * 2); c.fill();
+
+  /* 움푹 들어간 바닥 — 매트한 베이지 그림자 */
+  const base = c.createRadialGradient(x + rad * 0.04, y + rad * 0.05, 0, x, y, rad * 0.98);
+  base.addColorStop(0, 'rgba(132,112,88,' + (0.42 * dp).toFixed(3) + ')');
+  base.addColorStop(0.42, 'rgba(142,122,98,' + (0.27 * dp).toFixed(3) + ')');
+  base.addColorStop(0.72, 'rgba(158,138,112,' + (0.12 * dp).toFixed(3) + ')');
+  base.addColorStop(1, 'rgba(158,138,112,0)');
+  c.fillStyle = base;
+  c.beginPath(); c.arc(x, y, rad * 0.98, 0, Math.PI * 2); c.fill();
+
+  /* 왼쪽 위 안쪽 벽 그림자 */
+  const sx = x - rad * 0.2, sy = y - rad * 0.22;
+  const sh = c.createRadialGradient(sx, sy, 0, sx, sy, rad * 0.9);
+  sh.addColorStop(0, 'rgba(110,90,66,' + (0.46 * dp).toFixed(3) + ')');
+  sh.addColorStop(0.45, 'rgba(116,96,72,' + (0.26 * dp).toFixed(3) + ')');
+  sh.addColorStop(1, 'rgba(116,96,72,0)');
+  c.fillStyle = sh;
+  c.beginPath(); c.arc(sx, sy, rad * 0.9, 0, Math.PI * 2); c.fill();
+
+  /* 오른쪽 아래에 걸리는 부드러운 빛 */
+  const hx = x + rad * 0.25, hy = y + rad * 0.27;
+  const hi = c.createRadialGradient(hx, hy, 0, hx, hy, rad * 0.65);
+  hi.addColorStop(0, 'rgba(255,255,255,' + (0.74 * dp).toFixed(3) + ')');
+  hi.addColorStop(0.5, 'rgba(255,255,255,' + (0.3 * dp).toFixed(3) + ')');
+  hi.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = hi;
+  c.beginPath(); c.arc(hx, hy, rad * 0.65, 0, Math.PI * 2); c.fill();
+
+  /* 눌리며 뭉친 가루의 하얀 테두리 */
+  c.save();
+  c.strokeStyle = 'rgba(255,253,244,' + (0.34 * dp).toFixed(3) + ')';
+  c.lineWidth = Math.max(1, rad * 0.035); c.lineCap = 'round';
+  c.beginPath(); c.arc(x, y, rad * 0.84, Math.PI * 0.05, Math.PI * 0.55); c.stroke();
+  c.restore();
+
+  /* 움푹한 곳 안의 미세 가루 */
+  c.save();
+  c.fillStyle = 'rgba(255,252,240,' + (0.4 * dp).toFixed(3) + ')';
+  for(let i = 0; i < 5; i++){
+    const a = i * 2.4 + x * 0.03 + y * 0.02;
+    const rr = rad * (0.15 + 0.11 * (i % 3));
+    c.beginPath(); c.arc(x + Math.cos(a) * rr, y + Math.sin(a) * rr, Math.max(0.6, rad * 0.025), 0, Math.PI * 2); c.fill();
+  }
+  c.restore();
+}
+
+function drawStarchSurface(c, sk, R, dp, now){
+  /* 뽀얀 백옥·아이보리 전분 베이스 */
+  const g1 = c.createRadialGradient(-R * 0.34, -R * 0.38, R * 0.08, R * 0.05, R * 0.06, R * 1.5);
+  g1.addColorStop(0, '#fffdf8');
+  g1.addColorStop(0.34, '#fbf7ed');
+  g1.addColorStop(0.68, '#f1e9da');
+  g1.addColorStop(0.9, '#e5d9c4');
+  g1.addColorStop(1, '#d9cab2');
+  c.fillStyle = g1;
+  c.fillRect(-R * 2.8, -R * 2.8, R * 5.6, R * 5.6);
+
+  /* 고운 가루가 뭉친 듯한 보송한 얼룩 */
+  for(let i = 0; i < STARCH_TEX.clumps.length; i++){
+    const cl = STARCH_TEX.clumps[i];
+    const px = cl.x * R, py = cl.y * R, pr = cl.r * R;
+    const cg = c.createRadialGradient(px - pr * 0.2, py - pr * 0.25, 0, px, py, pr);
+    if(cl.warm){
+      cg.addColorStop(0, 'rgba(200,180,148,' + (cl.a * 0.55).toFixed(3) + ')');
+      cg.addColorStop(1, 'rgba(200,180,148,0)');
+    } else {
+      cg.addColorStop(0, 'rgba(255,255,255,' + (cl.a * 1.2).toFixed(3) + ')');
+      cg.addColorStop(1, 'rgba(255,255,255,0)');
+    }
+    c.fillStyle = cg;
+    c.beginPath(); c.arc(px, py, pr, 0, Math.PI * 2); c.fill();
+  }
+
+  /* 왼쪽 위에서 부드럽게 넓게 퍼지는 매트한 빛 */
+  const gl = c.createRadialGradient(-R * 0.42, -R * 0.46, 0, -R * 0.42, -R * 0.46, R * 0.82);
+  gl.addColorStop(0, 'rgba(255,255,255,' + (0.68 * (1 - 0.2 * dp)).toFixed(3) + ')');
+  gl.addColorStop(0.55, 'rgba(255,255,255,0.22)');
+  gl.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = gl;
+  c.beginPath(); c.arc(-R * 0.42, -R * 0.46, R * 0.82, 0, Math.PI * 2); c.fill();
+
+  /* 아래 오른쪽의 은은한 볼륨 그림자 */
+  const sh = c.createRadialGradient(R * 0.28, R * 0.38, R * 0.15, R * 0.28, R * 0.38, R * 1.15);
+  sh.addColorStop(0, 'rgba(151,128,98,0)');
+  sh.addColorStop(0.7, 'rgba(151,128,98,0.08)');
+  sh.addColorStop(1, 'rgba(133,108,78,0.22)');
+  c.fillStyle = sh;
+  c.beginPath(); c.arc(R * 0.28, R * 0.38, R * 1.15, 0, Math.PI * 2); c.fill();
+
+  /* 미세한 전분 가루 입자 — 밝은 가루와 베이지 가루 */
+  c.save();
+  for(let i = 0; i < STARCH_TEX.grains.length; i++){
+    const f = STARCH_TEX.grains[i];
+    c.globalAlpha = f.a * (1 - 0.24 * dp);
+    c.fillStyle = f.w ? '#fffdf6' : '#d5c2a5';
+    c.beginPath(); c.arc(f.x * R, f.y * R, f.r * R, 0, Math.PI * 2); c.fill();
+  }
+  c.restore();
+
+  /* 반짝이지 않고 바스락거리는 듯한 고운 가루 티끌 */
+  c.save();
+  for(let i = 0; i < STARCH_TEX.dust.length; i++){
+    const d = STARCH_TEX.dust[i];
+    const tw = 0.55 + 0.45 * Math.sin(now / 920 + d.ph);
+    c.fillStyle = 'rgba(255,255,255,' + (d.a * tw * (1 - 0.3 * dp)).toFixed(3) + ')';
+    c.beginPath(); c.arc(d.x * R, d.y * R, d.r * R * (0.7 + 0.3 * tw), 0, Math.PI * 2); c.fill();
+  }
+  c.restore();
+
+  /* 가장자리로 갈수록 도톰해지는 보송한 파우더 테 */
+  c.lineJoin = 'round';
+  c.strokeStyle = 'rgba(255,255,255,.40)'; c.lineWidth = R * 0.065;
+  c.beginPath(); c.arc(0, 0, R * 0.925, 0, Math.PI * 2); c.stroke();
+  c.strokeStyle = 'rgba(158,136,106,.08)'; c.lineWidth = R * 0.03;
+  c.beginPath(); c.arc(0, 0, R * 0.88, 0, Math.PI * 2); c.stroke();
+
+  /* 넓고 부드러운 매트 하이라이트 (젖은 광택 없음) */
+  c.save();
+  c.translate(-R * 0.30, -R * 0.42); c.rotate(-0.35); c.scale(1, 0.42);
+  const hi = c.createRadialGradient(0, 0, 0, 0, 0, R * 0.52);
+  hi.addColorStop(0, 'rgba(255,255,255,.52)');
+  hi.addColorStop(0.6, 'rgba(255,255,255,.16)');
+  hi.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = hi;
+  c.beginPath(); c.arc(0, 0, R * 0.52, 0, Math.PI * 2); c.fill();
+  c.restore();
+
+  /* 테두리 근처에 들러붙은 고운 가루 */
+  c.save();
+  c.fillStyle = 'rgba(255,254,248,.5)';
+  for(let i = 0; i < 34; i++){
+    const a = i * 2.399963;
+    const rr = R * (0.9 + 0.065 * Math.sin(i * 1.7));
+    const sz = R * (0.007 + 0.007 * (i % 3));
+    c.globalAlpha = 0.32 + 0.32 * Math.abs(Math.sin(i * 2.3 + now / 3000));
+    c.beginPath(); c.arc(Math.cos(a) * rr, Math.sin(a) * rr, sz, 0, Math.PI * 2); c.fill();
+  }
+  c.restore();
+}
+
+function drawStarch(now){
+  cg.clearRect(0, 0, W, H);
+  const sk = SKINS.starch;
+  const c = malCenter(), cx = c[0], cy = c[1];
+  const dp = (ST.live.active && ST.gesture && ST.gesture.type === 'press') ? clamp(ST.live.depth, 0, 1) : 0;
+  const wob = clamp(M.wob, -1.5, 1.5);
+  const br = 1 + 0.008 * Math.sin(now / 1400);
+  const xExt = Math.sqrt(ST.dxx * ST.dxx + ST.dxy * ST.dxy);
+  const yExt = Math.sqrt(ST.dxy * ST.dxy + ST.dyy * ST.dyy);
+
+  /* ground shadow that follows the stretched/squished silhouette */
+  const shW = R * (1.14 * clamp(xExt, 0.62, 2.0) + 0.10 * dp);
+  cg.save();
+  cg.translate(cx, cy + R * yExt + R * 0.08);
+  cg.scale(1, 0.25);
+  const sg = cg.createRadialGradient(0, 0, 0, 0, 0, shW);
+  sg.addColorStop(0, sk.shadow + (0.30 + 0.14 * dp).toFixed(3) + ')');
+  sg.addColorStop(0.58, sk.shadow + (0.12 + 0.05 * dp).toFixed(3) + ')');
+  sg.addColorStop(1, sk.shadow + '0)');
+  cg.fillStyle = sg;
+  cg.beginPath(); cg.arc(0, 0, shW, 0, Math.PI * 2); cg.fill();
+  const sc2 = cg.createRadialGradient(0, 0, 0, 0, 0, shW * 0.62);
+  sc2.addColorStop(0, sk.shadow + (0.22 + 0.10 * dp).toFixed(3) + ')');
+  sc2.addColorStop(1, sk.shadow + '0)');
+  cg.fillStyle = sc2;
+  cg.beginPath(); cg.arc(0, 0, shW * 0.62, 0, Math.PI * 2); cg.fill();
+  cg.restore();
+
+  /* 실루엣: 영구 변형 행렬 + 가장자리 쭈욱 당긴 lobe */
+  const N = 128;
+  path = new Path2D();
+  for(let i = 0; i <= N; i++){
+    const th = i / N * Math.PI * 2;
+    const co = Math.cos(th), si = Math.sin(th);
+    let mx = (ST.dxx * co + ST.dxy * si) * br;
+    let my = (ST.dxy * co + ST.dyy * si) * br;
+    if(ST.lobes.length){
+      let lobeK = 0;
+      for(let j = 0; j < ST.lobes.length; j++){
+        const l = ST.lobes[j];
+        const d = angDiff(th, l.ang);
+        lobeK += l.len * Math.exp(-(d * d) / (2 * l.width * l.width));
+      }
+      mx *= (1 + lobeK); my *= (1 + lobeK);
+    }
+    const x = mx * R, y = my * R;
+    if(i === 0) path.moveTo(x, y); else path.lineTo(x, y);
+  }
+  path.closePath();
+
+  cg.save();
+  cg.translate(cx, cy);
+  cg.rotate(wob * 0.015);
+
+  cg.save();
+  cg.clip(path);
+  cg.save();
+  cg.transform(ST.dxx * br, ST.dxy * br, ST.dxy * br, ST.dyy * br, 0, 0);
+  drawStarchSurface(cg, sk, R, dp, now);
+  for(let i = 0; i < ST.dents.length; i++){
+    const d = ST.dents[i];
+    drawStarchDent(cg, d.x * R, d.y * R, d.size * R, d.depth, now);
+  }
+  if(ST.live.active && ST.live.depth > 0.015){
+    drawStarchDent(cg, ST.live.x * R, ST.live.y * R, ST.live.size * R, ST.live.depth, now);
+  }
+  drawFace(cg, sk, R, dp, 0, 0, now, 0, -R * 0.02);
+  cg.restore();
+  cg.restore();
+
+  /* soft powder outline */
+  cg.lineJoin = 'round';
+  cg.strokeStyle = 'rgba(160,140,112,.24)'; cg.lineWidth = 2.6; cg.stroke(path);
+  cg.strokeStyle = sk.outline; cg.lineWidth = 1.5; cg.stroke(path);
+  cg.restore();
+
+  /* ripples */
+  for(let i = 0; i < M.ripples.length; i++){
+    const r = M.ripples[i];
+    const k = r.t / 0.5;
+    cg.strokeStyle = 'rgba(255,255,255,' + (0.55 * (1 - k)).toFixed(3) + ')';
+    cg.lineWidth = 3 * (1 - k) + 0.6;
+    cg.beginPath(); cg.arc(r.x, r.y, R * 0.25 + k * R * 1.5, 0, Math.PI * 2); cg.stroke();
+  }
+  /* sparkles */
+  for(let i = 0; i < M.sparks.length; i++){
+    const p = M.sparks[i];
+    const a = clamp(p.life / p.max, 0, 1);
+    cg.globalAlpha = a;
+    cg.fillStyle = p.color;
+    starPath(cg, p.x, p.y, p.size * (0.6 + 0.4 * a), p.rot);
+    cg.fill();
+  }
+  cg.globalAlpha = 1;
 }
 
 let path = null;
@@ -2255,17 +3028,26 @@ window.addEventListener('blur', function(){ releaseAllCaps(); });
 stageEl.addEventListener('pointerdown', function(e){
   Snd.unlock();
   if(e.button != null && e.button > 0) return;
-  if(state.mode === 'malang'){ malDown(e); }
+  if(state.mode === 'malang'){
+    if(e.target && e.target.closest && e.target.closest('#starchReset')) return;
+    if(state.skin === 'starch') starchDown(e); else malDown(e);
+  }
   else if(state.mode === 'wax'){ waxDown(e); }
 });
 stageEl.addEventListener('pointermove', function(e){
-  if(state.mode === 'malang') malMove(e);
+  if(state.mode === 'malang'){
+    if(state.skin === 'starch') starchMove(e); else malMove(e);
+  }
 });
 window.addEventListener('pointerup', function(e){
-  if(state.mode === 'malang') malUp(e, false);
+  if(state.mode === 'malang'){
+    if(state.skin === 'starch') starchUp(e, false); else malUp(e, false);
+  }
 });
 window.addEventListener('pointercancel', function(e){
-  if(state.mode === 'malang') malUp(e, true);
+  if(state.mode === 'malang'){
+    if(state.skin === 'starch') starchUp(e, true); else malUp(e, true);
+  }
 });
 stageEl.addEventListener('contextmenu', function(e){ e.preventDefault(); });
 /* iOS pinch zoom guard */
@@ -2282,10 +3064,18 @@ const HINTS = {
   wax: '톡톡 두드려 왁스를 깨봐!'
 };
 const SUBOPT = {
-  malang: { key: 'malang.skin', sk: 'skin', items: [['peach', '복숭아', '#ffb27a'], ['butter', '버터', '#ffdf72'], ['cloud', '구름', '#c9dcff']] },
+  malang: { key: 'malang.skin', sk: 'skin', items: [['peach', '복숭아', '#ffb27a'], ['butter', '버터', '#ffdf72'], ['cloud', '구름', '#c9dcff'], ['starch', '전분', '#e5d2b1']] },
   keycap: { key: 'malang.switch', sk: 'sw', items: [['blue', '청축 찰칵', '#5aa9ff'], ['brown', '갈축 톡톡', '#b3805c'], ['red', '홍축 툭툭', '#ff6f8a']] },
   wax: { key: 'malang.flavor', sk: 'flavor', items: [['apple', '청사과', '#6fd63c'], ['watermelon', '수박', '#2ba24a'], ['strawberry', '딸기', '#ff5c7c']] }
 };
+function syncStarchUI(){
+  const on = state.mode === 'malang' && state.skin === 'starch';
+  resetEl.hidden = !on;
+  bodyEl.dataset.skin = state.skin;
+  if(state.mode === 'malang'){
+    hintEl.textContent = on ? '꾹꾹 자국 · 쭈~욱 늘리기 · 두 번 탭 복원' : HINTS.malang;
+  }
+}
 function renderSubOpts(){
   const cfg = SUBOPT[state.mode];
   subEl.innerHTML = '';
@@ -2298,8 +3088,10 @@ function renderSubOpts(){
     b.addEventListener('click', function(){
       Snd.unlock();
       if(state[cfg.sk] === it[0]) return;
+      const wasStarch = state.skin === 'starch';
       state[cfg.sk] = it[0];
       store.set(cfg.key, it[0]);
+      if(state.mode === 'malang' && (wasStarch || state.skin === 'starch')) starchClearState();
       renderSubOpts();
       if(state.mode === 'malang'){
         if(!M.down){ M.dx = 0; M.dy = 0; M.vx = 0; M.vy = 0; M.depth = 0; M.depthV = 0; M.hold = 0; }
@@ -2317,10 +3109,15 @@ function renderSubOpts(){
     });
     subEl.appendChild(b);
   });
+  syncStarchUI();
 }
 function setMode(m, save){
   if(m === state.mode){ /* still resync UI */ }
-  if(state.mode === 'malang' && m !== 'malang'){ if(M.down) malUp({ pointerId: M.pid }, true); }
+  if(state.mode === 'malang' && m !== 'malang'){
+    if(state.skin === 'starch'){
+      ST.pointers.clear(); ST.gesture = null; ST.live.active = false;
+    } else if(M.down) malUp({ pointerId: M.pid }, true);
+  }
   if(state.mode === 'keycap' && m !== 'keycap'){ releaseAllCaps(); resetCombo(); }
   state.mode = m;
   bodyEl.dataset.mode = m;
@@ -2392,6 +3189,13 @@ volBtn.addEventListener('click', function(){
   showToast('볼륨 ' + ['작게', '보통', '크게'][state.vol]);
   Snd.tick();
 });
+resetEl.addEventListener('click', function(e){
+  e.stopPropagation();
+  Snd.unlock();
+  if(state.mode !== 'malang' || state.skin !== 'starch') return;
+  ST.pointers.clear(); ST.gesture = null; ST.live.active = false;
+  starchReset(true);
+});
 
 /* ============================================================
    MAIN LOOP + INIT
@@ -2402,7 +3206,10 @@ function frame(ts){
   lastT = ts;
   if(!(dt > 0)) dt = 0.016;
   if(dt > 0.05) dt = 0.05;
-  if(state.mode === 'malang'){ updateMalang(dt, ts); drawMalang(ts); }
+  if(state.mode === 'malang'){
+    if(state.skin === 'starch'){ updateStarch(dt, ts); drawStarch(ts); }
+    else { updateMalang(dt, ts); drawMalang(ts); }
+  }
   else if(state.mode === 'wax'){ updateWax(dt, ts); drawWax(ts); }
   requestAnimationFrame(frame);
 }
@@ -2432,7 +3239,14 @@ window.__malang = {
   get sound(){ return Snd.info(); },
   get vibes(){ return Haptic.log.slice(-8); },
   get size(){ return { W: W, H: H, R: R }; },
-  get stickerCount(){ return stickersEl.childElementCount; }
+  get stickerCount(){ return stickersEl.childElementCount; },
+  get starchD(){ return { dxx: ST.dxx, dxy: ST.dxy, dyy: ST.dyy }; },
+  get starchDents(){ return ST.dents.map(function(d){ return { x: d.x, y: d.y, size: d.size, depth: d.depth }; }); },
+  get starchLobes(){ return ST.lobes.map(function(l){ return { ang: l.ang, len: l.len, width: l.width }; }); },
+  get starchLive(){ return { active: ST.live.active, x: ST.live.x, y: ST.live.y, depth: ST.live.depth, size: ST.live.size }; },
+  get starchResetAnim(){ return !!ST.resetAnim; },
+  get starchGesture(){ return ST.gesture ? ST.gesture.type : null; },
+  get starchPointers(){ return ST.pointers.size; }
 };
 })();
 </script>
