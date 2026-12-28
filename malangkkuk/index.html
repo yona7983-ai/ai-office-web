@@ -582,28 +582,30 @@ const Haptic = (function(){
       }
     }catch(e){ /* silently ignore */ }
   }
+  /* MIVE(마이브) 키즈폰처럼 진동 모터 기동 지연이 있는 기기에서도 느껴지도록
+     초단기 진동(6~24ms)을 22~55ms대로 보강. (짧은 진동은 0.5~1초 내 반복은 스로틀 유지) */
   return {
     buzz: buzz,
     log: log,
-    startHold(skin){ buzz(skin === 'butter' ? 16 : (skin === 'cloud' ? 6 : (skin === 'starch' ? 24 : 10))); },      // 누르기 시작 (피부별)
-    holdPulse(skin, d){ buzz(skin === 'butter' ? (d > 0.6 ? [10, 26, 12] : 9) : (skin === 'cloud' ? 5 : (skin === 'starch' ? (d > 0.6 ? [18, 24, 16] : 16) : 7))); }, // 꾹꾹 눌리는 동안
-    rub(skin){ buzz(skin === 'butter' ? 5 : (skin === 'cloud' ? 3 : (skin === 'starch' ? 8 : 4))); },               // 비비기
-    pull(skin){ buzz(skin === 'butter' ? 18 : (skin === 'cloud' ? 8 : (skin === 'starch' ? 20 : 14))); },            // 쭈~욱 당길 때
-    snap(skin){ buzz(skin === 'butter' ? [14, 44, 28] : (skin === 'cloud' ? [8, 16, 10] : (skin === 'starch' ? [20, 32, 16] : [12, 22, 20]))); }, // 놓을 때 통통
-    starchReset(){ buzz([16, 28, 18]); },  // 전분: 동글게 빚기
-    keyTap(){ buzz(12); },                 // 키캡 딸깍
-    waxCrack(){ buzz(20); },               // 왁뿌볼 금가기
-    waxBreak(){ buzz(45); },               // 왁뿌볼 완전 파손
-    slimePoke(){ buzz(14); },              // 슬라임 꾹 누르기
-    slimeHold(d){ buzz(d > 0.6 ? [10, 18, 12] : 8); }, // 슬라임 꾹꾹 누르는 동안
-    slimePop(big){ buzz(big ? 16 : 7); },  // 기포 뽀드득
-    slimeRub(){ buzz(4); },                // 슬라임 비비기
-    slimeRelease(){ buzz([12, 26, 18]); }, // 슬라임 놓기
-    slimeSprinkle(){ buzz(6); },           // 가루 톡톡
-    slimeKnead(){ buzz(10); },             // 가루 반죽
-    slimeBlow(){ buzz([10, 26, 10, 26, 14]); }, // 바풍 부풀리기
-    slimePopBalloon(){ buzz([45, 40, 70]); },   // 바풍 퍼엉~
-    slimeReset(){ buzz([14, 24, 14]); }    // 새 슬라임
+    startHold(skin){ buzz(skin === 'butter' ? 50 : (skin === 'cloud' ? 32 : (skin === 'starch' ? 55 : 40))); },      // 누르기 시작 (피부별)
+    holdPulse(skin, d){ buzz(skin === 'butter' ? (d > 0.6 ? [35, 30, 40] : 32) : (skin === 'cloud' ? 30 : (skin === 'starch' ? (d > 0.6 ? [35, 30, 40] : 34) : 30))); }, // 꾹꾹 눌리는 동안
+    rub(skin){ buzz(skin === 'butter' ? 24 : (skin === 'cloud' ? 22 : (skin === 'starch' ? 30 : 24))); },               // 비비기
+    pull(skin){ buzz(skin === 'butter' ? 55 : (skin === 'cloud' ? 40 : (skin === 'starch' ? 55 : 45))); },            // 쭈~욱 당길 때
+    snap(skin){ buzz(skin === 'butter' ? [45, 40, 55] : (skin === 'cloud' ? [35, 30, 45] : (skin === 'starch' ? [50, 40, 60] : [35, 40, 55]))); }, // 놓을 때 통통
+    starchReset(){ buzz([38, 32, 42]); },  // 전분: 동글게 빚기
+    keyTap(){ buzz(35); },                 // 키캡 딸깍
+    waxCrack(){ buzz(55); },               // 왁뿌볼 금가기
+    waxBreak(){ buzz([70, 35, 110]); },    // 왁뿌볼 완전 파손
+    slimePoke(){ buzz(40); },              // 슬라임 꾹 누르기
+    slimeHold(d){ buzz(d > 0.6 ? [40, 30, 45] : 35); }, // 슬라임 꾹꾹 누르는 동안
+    slimePop(big){ buzz(big ? 48 : 30); },  // 기포 뽀드득
+    slimeRub(){ buzz(24); },                // 슬라임 비비기
+    slimeRelease(){ buzz([38, 35, 45]); }, // 슬라임 놓기
+    slimeSprinkle(){ buzz(24); },           // 가루 톡톡
+    slimeKnead(){ buzz(35); },              // 가루 반죽
+    slimeBlow(){ buzz([30, 30, 30, 30, 40]); }, // 바풍 부풀리기
+    slimePopBalloon(){ buzz([65, 40, 100]); },   // 바풍 퍼엉~
+    slimeReset(){ buzz([35, 30, 40]); }    // 새 슬라임
   };
 })();
 
@@ -683,7 +685,14 @@ const Snd = (function(){
       g.gain.setValueAtTime(0.0001, t);
       g.gain.exponentialRampToValueAtTime(peak, t + a);
       g.gain.exponentialRampToValueAtTime(0.0001, t + a + o.decay);
-      src.connect(f); f.connect(g); g.connect(master);
+      src.connect(f);
+      let tail = f;
+      if(o.pan != null && typeof ctx.createStereoPanner === 'function'){
+        const pn = ctx.createStereoPanner();
+        pn.pan.value = clamp(o.pan, -1, 1);
+        f.connect(pn); tail = pn;
+      }
+      tail.connect(g); g.connect(master);
       src.start(t, Math.random() * 1.5);
       src.stop(t + a + o.decay + 0.04);
     }catch(e){}
@@ -889,37 +898,98 @@ const Snd = (function(){
   }
 
   /* ---------- waxball ---------- */
+  /* 껍질의 미세 파편 하나 — 건조하고 뾰족한 고주파 크랙 (빠직 / 딱).
+     파편마다 주파수·길이·게인·패닝이 따로 랜덤이라 같은 소리가 두 번 나지 않음 */
+  function waxChip(t, gain, pan){
+    const f = 1850 + Math.random() * 3500;                       // 1.85~5.35kHz
+    const pn = pan == null ? (Math.random() * 2 - 1) * 0.45 : pan;
+    burst(t, { type: 'bandpass', freq: clamp(jit(f, 0.12), 1850, 5450), q: 1.0 + Math.random() * 2.2,
+               decay: 0.008 + Math.random() * 0.016, gain: gain * (0.72 + Math.random() * 0.5),
+               attack: 0.0006, rate: 1.3 + Math.random() * 0.45, pan: pn });
+    if(Math.random() < 0.62) burst(t + Math.random() * 0.0014, { type: 'highpass', freq: 2700 + Math.random() * 2200,
+               q: 0.7, decay: 0.005 + Math.random() * 0.009, gain: gain * (0.42 + Math.random() * 0.34),
+               attack: 0.0005, rate: 1.4 + Math.random() * 0.4, pan: -pn * 0.8 });
+    if(Math.random() < 0.4) tone(t, { type: 'triangle', f0: jit(2300 + Math.random() * 1900, 0.12),
+               decay: 0.014 + Math.random() * 0.012, gain: gain * (0.24 + Math.random() * 0.16), attack: 0.002 });
+  }
+  /* 금가기 (1~3단계): '빠직!' '딱!' — 0ms·14~32ms·40~75ms(·+α)의 불규칙한 2~4개 파편 + 얇은 껍질 공명(스윕 없는 짧은 펀치) */
   function waxCrack(stage){
     const c = ok(); if(!c) return;
+    const st = clamp(stage || 1, 1, 3);
     const t0 = now();
-    const n = 2 + stage * 2;
-    for(let i = 0; i < n; i++){
-      const t = t0 + Math.random() * 0.035 * stage;
-      burst(t, { type: 'bandpass', freq: 2000 + Math.random() * 3800, q: 1.6 + Math.random() * 2, decay: 0.02 + Math.random() * 0.035, gain: 0.2 + stage * 0.06, rate: 1.25 });
-      if(i % 2 === 0) burst(t + 0.001, { type: 'highpass', freq: 3800, q: 0.8, decay: 0.012, gain: 0.12 + stage * 0.045 });
-      if(i % 3 === 0) tone(t, { type: 'triangle', f0: 3200 + Math.random() * 1500, f1: 1400, decay: 0.012, gain: 0.06 + stage * 0.02, attack: 0.0008 });
+    const g0 = 0.42 + st * 0.075;                                // 0.50 / 0.58 / 0.65
+    /* ① 첫 파열: 아주 빠른 광대역 고역 크랙 + 짧은 껍질 공명 펀치 (톤 스윕 없음, 어택 2ms·디케이 18~35ms) */
+    burst(t0, { type: 'highpass', freq: 1850 + Math.random() * 700, q: 0.8, decay: 0.013 + Math.random() * 0.01,
+                gain: g0, attack: 0.0005, rate: 1.45 + Math.random() * 0.2 });
+    burst(t0, { type: 'bandpass', freq: jit(3100 + Math.random() * 2100, 0.12), q: 1.0 + Math.random() * 1.4,
+                decay: 0.011 + Math.random() * 0.012, gain: g0 * 0.9, attack: 0.0006, rate: 1.5 });
+    burst(t0, { type: 'lowpass', freq: 520 + Math.random() * 260, q: 1.1, decay: 0.03 + st * 0.008,
+                gain: 0.12 + st * 0.035, attack: 0.002 });
+    tone(t0, { type: 'triangle', f0: jit(2000 + Math.random() * 1700, 0.1),
+               decay: 0.018 + Math.random() * 0.017, gain: 0.13 + st * 0.035, attack: 0.002 });
+    /* ② 불규칙한 미세 파편 2~4개: 간격·피치·게인 모두 매번 랜덤 (규칙적인 '디디딕' 금지) */
+    const frags = [0];
+    frags.push(0.014 + Math.random() * 0.018);                    // 14~32ms
+    if(st >= 2) frags.push(0.040 + Math.random() * 0.035);        // 40~75ms
+    if(st >= 3) frags.push(frags[2] + 0.014 + Math.random() * 0.038);
+    for(let i = 1; i < frags.length; i++){
+      waxChip(t0 + frags[i], g0 * (0.38 + Math.random() * 0.55), (Math.random() * 2 - 1) * 0.5);
     }
-    tone(t0, { type: 'sine', f0: 190, f1: 85, decay: 0.05, gain: 0.12 + stage * 0.05, attack: 0.002 });
-    burst(t0, { type: 'lowpass', freq: 700, q: 1.2, decay: 0.05 + stage * 0.015, gain: 0.1 + stage * 0.05 });
   }
+  /* 완전 파손 (4단계): '팍!' + '와자작' 껍질 파편 흩어짐 + 촉촉한 스플래시/푸슉 */
   function waxBreak(){
     const c = ok(); if(!c) return;
     const t0 = now();
-    for(let i = 0; i < 14; i++){
-      const t = t0 + Math.random() * 0.16;
-      burst(t, { type: 'bandpass', freq: 1300 + Math.random() * 5200, q: 1 + Math.random() * 2.5, decay: 0.02 + Math.random() * 0.06, gain: 0.22 + Math.random() * 0.25, rate: 1.25 });
-      if(i % 2 === 0) burst(t + 0.002, { type: 'highpass', freq: 4200, q: 0.7, decay: 0.02, gain: 0.2 + Math.random() * 0.12 });
+    /* ① 초기 큰 충격 파쇄 — 묵직한 저역 어택(90~140Hz) + 넓은 스펙트럼 노이즈 버스트 */
+    tone(t0, { type: 'sine', f0: 90 + Math.random() * 50, f1: 54, bend: 0.08, decay: 0.14, gain: 0.60, attack: 0.002 });
+    tone(t0 + 0.004, { type: 'triangle', f0: 108 + Math.random() * 32, f1: 44, bend: 0.1, decay: 0.11, gain: 0.28, attack: 0.004 });
+    burst(t0, { type: 'lowpass', freq: 5600, q: 0.6, decay: 0.05, gain: 0.48, attack: 0.001, rate: 1.2 });
+    burst(t0, { type: 'highpass', freq: 1700 + Math.random() * 700, q: 0.7, decay: 0.026 + Math.random() * 0.01,
+                gain: 0.55, attack: 0.0005, rate: 1.5 });
+    burst(t0, { type: 'bandpass', freq: jit(3300 + Math.random() * 1800, 0.15), q: 0.9, decay: 0.02 + Math.random() * 0.012,
+                gain: 0.46, attack: 0.0006, rate: 1.55 });
+    tone(t0, { type: 'triangle', f0: jit(2500 + Math.random() * 1300, 0.12), decay: 0.03, gain: 0.15, attack: 0.002 });
+    /* ② 와자작! 껍질 파편 8~14개: 4~240ms에 걸쳐 흩어짐. 간격·주파수·게인·패닝 전부 무작위 (박자 없음) */
+    const nF = 8 + Math.floor(Math.random() * 7);                // 8~14
+    const offs = [];
+    for(let tries = 0; offs.length < nF && tries < 300; tries++){ // 6ms 이상 떨어뜨려 파편이 뭉개지지 않게
+      const toff = 0.004 + Math.pow(Math.random(), 1.2) * 0.236;
+      let clash = false;
+      for(let j = 0; j < offs.length; j++) if(Math.abs(offs[j] - toff) < 0.006){ clash = true; break; }
+      if(!clash) offs.push(toff);
     }
-    burst(t0 + 0.01, { type: 'lowpass', freq: 900, freqEnd: 300, q: 2, decay: 0.2, gain: 0.5 });
-    tone(t0 + 0.01, { type: 'sawtooth', f0: 160, f1: 60, decay: 0.12, gain: 0.12, attack: 0.004 });
-    /* 속살 젤리 뽕! */
-    const tj = t0 + 0.10;
-    tone(tj, { type: 'sine', f0: 760, f1: 230, bend: 0.17, decay: 0.2, gain: 0.55, attack: 0.004, vib: { rate: 20, depth: 42 } });
-    tone(tj, { type: 'triangle', f0: 1280, f1: 420, bend: 0.13, decay: 0.13, gain: 0.16, attack: 0.004 });
-    burst(tj, { type: 'bandpass', freq: 1000, freqEnd: 500, q: 1.8, decay: 0.12, gain: 0.22, attack: 0.008 });
-    [1320, 1760, 2090, 2640].forEach(function(f, i){
-      tone(tj + 0.1 + i * 0.045, { type: 'triangle', f0: f, f1: f * 0.995, decay: 0.09, gain: 0.07, attack: 0.004 });
-    });
+    offs.sort(function(a, b){ return a - b; });
+    for(let i = 0; i < nF; i++){
+      const tt = t0 + offs[i];
+      const pan = (Math.random() * 2 - 1) * 0.75;
+      const gg = 0.16 + Math.random() * 0.30;
+      const f = 1800 + Math.random() * 3650;                     // 1.8~5.45kHz
+      burst(tt, { type: 'bandpass', freq: clamp(jit(f, 0.1), 1800, 5500), q: 1.0 + Math.random() * 2.2,
+                  decay: 0.009 + Math.random() * 0.023, gain: gg, attack: 0.0006,
+                  rate: 1.3 + Math.random() * 0.45, pan: pan });
+      if(Math.random() < 0.6) burst(tt + Math.random() * 0.0015, { type: 'highpass', freq: 2600 + Math.random() * 2400,
+                  q: 0.7, decay: 0.005 + Math.random() * 0.01, gain: gg * (0.5 + Math.random() * 0.4),
+                  attack: 0.0005, rate: 1.4 + Math.random() * 0.4, pan: -pan * 0.8 });
+      if(Math.random() < 0.35) tone(tt, { type: 'triangle', f0: jit(2200 + Math.random() * 1900, 0.14),
+                  decay: 0.014 + Math.random() * 0.016, gain: 0.05 + Math.random() * 0.07, attack: 0.002 });
+    }
+    /* ③ 속살 젤리·액체가 터져 나오는 촉촉한 스플래시/푸슉 (밴드패스 스윕 노이즈) */
+    const tj = t0 + 0.05 + Math.random() * 0.035;
+    burst(tj, { type: 'bandpass', freq: 520, freqEnd: 3100 + Math.random() * 600, q: 0.8, decay: 0.16,
+                gain: 0.30, attack: 0.022, rate: 1.05, pan: -0.15 });
+    burst(tj + 0.02, { type: 'bandpass', freq: 3000, freqEnd: 460 + Math.random() * 120, q: 1.2, decay: 0.24,
+                gain: 0.27, attack: 0.012, rate: 1.12, pan: 0.15 });
+    burst(tj + 0.028, { type: 'lowpass', freq: 1100, freqEnd: 240, q: 1.0, decay: 0.2, gain: 0.22, attack: 0.006 });
+    tone(tj + 0.015, { type: 'sine', f0: 420 + Math.random() * 170, f1: 150, bend: 0.15, decay: 0.17,
+                       gain: 0.26, attack: 0.006, vib: { rate: 22, depth: 24 } });
+    /* 촉촉한 방울 몇 개가 뒤따라 툭툭 (불규칙) */
+    for(let i = 0; i < 4; i++){
+      const td = tj + 0.04 + Math.random() * 0.3;
+      burst(td, { type: 'bandpass', freq: 850 + Math.random() * 1900, freqEnd: 420 + Math.random() * 320,
+                  q: 2.8 + Math.random() * 2.6, decay: 0.03 + Math.random() * 0.055,
+                  gain: 0.08 + Math.random() * 0.09, attack: 0.003, rate: 1.08,
+                  pan: (Math.random() * 2 - 1) * 0.5 });
+    }
   }
   function waxRefill(){
     const c = ok(); if(!c) return;
