@@ -5177,6 +5177,8 @@ const MB = {
   pointer: { down: false, x: 0, y: 0, px: 0, py: 0, moved: 0, downAt: 0, movedAt: 0, curl: 1, lastVortex: 0, lastBubble: 0, lastRub: 0, lastPopSnd: 0, lastPopBuzz: 0, lastSprinkle: 0, lastPowderMix: 0 },
   time: 0, dirty: true, needDraw: true, velOn: false, seed: 1, swirls: 0, pops: 0, stamps: 0, vortexFlip: false,
   bigBubble: null, lastSync: 0, needInit: true,
+  gap: null, gap2: null, gapOn: false, carves: 0, carveRad: 22,
+  floor: null, fctx: null, floorW: 0, floorH: 0, floorDpr: 0,
   tau: 0.05,          /* 속도 감쇠 시상수(초) — 손을 떼면 0.2~0.3초 안에 묵직하게 정지 */
   injSig: 30,         /* 영향을 주는 원반 반지름(px) — 손가락 주변만 쫀득하게 밀려 휘어짐 */
   followMax: 330,     /* 손가락을 따라가는 최대 속도(px/s) */
@@ -5188,6 +5190,8 @@ function mbClearFx(){
   MB.bubbles.length = 0; MB.sparks.length = 0; MB.rings.length = 0; MB.grains.length = 0;
   MB.vortices.length = 0; MB.pointers.clear(); MB.pointer.down = false; MB.bigBubble = null;
   if(MB.u){ MB.u.fill(0); MB.v.fill(0); MB.u2.fill(0); MB.v2.fill(0); }
+  if(MB.gap){ MB.gap.fill(1); MB.gap2.fill(1); }
+  MB.gapOn = false; MB.carves = 0;
   MB.velOn = false; MB.needDraw = true;
 }
 function mbEnsure(){
@@ -5206,6 +5210,9 @@ function mbEnsure(){
   MB.ox2 = new Float32Array(n); MB.oy2 = new Float32Array(n);
   MB.u = new Float32Array(n); MB.v = new Float32Array(n);
   MB.u2 = new Float32Array(n); MB.v2 = new Float32Array(n);
+  MB.gap = new Float32Array(n); MB.gap.fill(1);
+  MB.gap2 = new Float32Array(n); MB.gap2.fill(1);
+  MB.gapOn = false;
   if(!MB.small){ MB.small = document.createElement('canvas'); MB.sctx = MB.small.getContext('2d'); }
   MB.small.width = gw; MB.small.height = gh;
   if(!MB.mid){ MB.mid = document.createElement('canvas'); MB.mctx = MB.mid.getContext('2d'); }
@@ -5419,6 +5426,8 @@ function mbInit(quiet){
   }
   if(MB.u){ MB.u.fill(0); MB.v.fill(0); MB.u2.fill(0); MB.v2.fill(0); }
   if(MB.ox){ MB.ox.fill(0); MB.oy.fill(0); MB.ox2.fill(0); MB.oy2.fill(0); }
+  if(MB.gap){ MB.gap.fill(1); MB.gap2.fill(1); }
+  MB.gapOn = false; MB.carves = 0;
   MB.velOn = false;
   MB.vortices.length = 0;
   MB.bubbles.length = 0; MB.sparks.length = 0; MB.rings.length = 0;
@@ -5550,10 +5559,145 @@ function mbFluidStep(dt){
   mbResample();
   return true;
 }
+/* ---------- 긁으면 바닥 보이기: 슬라임 두께(오프닝) 장 ----------
+   gap=1 이면 슬라임이 가득 찬 상태, gap→0 이면 그 자리의 슬라임이 긁혀 밀려나
+   아래 트레이/매트 바닥이 드러난다. 손을 떼면 점성 확산 + 채움으로 천천히 다시 메워진다. */
+function mbCarve(px, py, radiusPx, amt){
+  if(!MB.gap) return false;
+  const gw = MB.gw, gh = MB.gh, gap = MB.gap;
+  const rx = Math.max(0.75, radiusPx / MB.cellX), ry = Math.max(0.75, radiusPx / MB.cellY);
+  const cx = px / MB.cellX, cy = py / MB.cellY;
+  const x0 = Math.max(0, Math.floor(cx - rx)), x1 = Math.min(gw - 1, Math.ceil(cx + rx));
+  const y0 = Math.max(0, Math.floor(cy - ry)), y1 = Math.min(gh - 1, Math.ceil(cy + ry));
+  const invRx = 1 / rx, invRy = 1 / ry;
+  let changed = false;
+  for(let y = y0; y <= y1; y++){
+    for(let x = x0; x <= x1; x++){
+      const dx = (x - cx) * invRx, dy = (y - cy) * invRy;
+      const d = Math.sqrt(dx * dx + dy * dy);
+      if(d >= 1) continue;
+      const k = 1 - d;
+      const f = k * k * (3 - 2 * k);          /* 가장자리는 부드럽게, 가운데는 확실히 갈라진다 */
+      const i = y * gw + x;
+      const v = gap[i] - amt * f;
+      if(v < gap[i]){
+        gap[i] = v < 0.04 ? 0.04 : v;
+        changed = true;
+      }
+    }
+  }
+  if(changed){
+    MB.gapOn = true; MB.dirty = true; MB.needDraw = true; MB.carves++;
+  }
+  return changed;
+}
+function mbGapStep(dt){
+  if(!MB.gap || !MB.gapOn) return false;
+  const gw = MB.gw, gh = MB.gh, gap = MB.gap, tmp = MB.gap2;
+  /* 손가락이 닿아 있는 동안은 아주 천천히, 손을 떼면 점성이 흐르듯 천천히 다시 메운다 */
+  const down = MB.pointer.down;
+  const kd = Math.min(1, (down ? 0.5 : 1.7) * dt);
+  const fill = down ? 0.09 : 0.24;
+  let minG = 1, open = 0;
+  for(let y = 0; y < gh; y++){
+    const row = y * gw, up = (y > 0 ? row - gw : row), dn = (y < gh - 1 ? row + gw : row);
+    for(let x = 0; x < gw; x++){
+      const i = row + x, l = (x > 0 ? i - 1 : i), r = (x < gw - 1 ? i + 1 : i);
+      const v0 = gap[i];
+      const avg = (gap[l] + gap[r] + gap[up + x] + gap[dn + x]) * 0.25;
+      let v = v0 + (avg - v0) * kd;
+      v += fill * dt * (0.35 + 0.65 * (1 - v));   /* 벌어진 곳으로 가장자리 슬라임이 흘러들어 채운다 */
+      if(v > 1) v = 1;
+      tmp[i] = v;
+      if(v < minG) minG = v;
+      if(v < 0.985) open++;
+    }
+  }
+  MB.gap = tmp; MB.gap2 = gap;
+  if(open === 0 || minG >= 0.985){
+    MB.gap.fill(1); MB.gap2.fill(1);
+    MB.gapOn = false;
+    MB.dirty = true; MB.needDraw = true;
+    return false;
+  }
+  MB.dirty = true; MB.needDraw = true;
+  return true;
+}
+/* ---------- 바닥(트레이/아크릴 매트) 레이어 — 긁혀 열린 곳으로만 은근히 보인다 ---------- */
+function mbEnsureFloor(){
+  const cw = cv.width, ch = cv.height;
+  if(MB.floor && cw === MB.floorW && ch === MB.floorH && MB.floorDpr === DPR) return;
+  MB.floorW = cw; MB.floorH = ch; MB.floorDpr = DPR;
+  if(!MB.floor){ MB.floor = mbNewCanvas(cw, ch); MB.fctx = MB.floor.getContext('2d'); }
+  MB.floor.width = cw; MB.floor.height = ch;
+  const c = MB.fctx;
+  c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  /* 1) 은은한 아크릴 매트 바닥 — 밝은 민트→라벤더 파스텔 */
+  let g = c.createLinearGradient(0, 0, W * 0.35, H);
+  g.addColorStop(0, '#fbfdfb');
+  g.addColorStop(0.42, '#eef7f3');
+  g.addColorStop(0.78, '#e9eef7');
+  g.addColorStop(1, '#eeebf7');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  /* 2) 왼쪽 위 부드러운 빛무리 */
+  g = c.createRadialGradient(W * 0.26, H * 0.2, 0, W * 0.26, H * 0.2, Math.max(W, H) * 0.85);
+  g.addColorStop(0, 'rgba(255,255,255,.85)');
+  g.addColorStop(0.55, 'rgba(255,255,255,.28)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  /* 3) 비스듬한 매트 광택 띠 */
+  c.save();
+  c.translate(W * 0.5, H * 0.5); c.rotate(-0.42);
+  g = c.createLinearGradient(-W, 0, W, 0);
+  g.addColorStop(0, 'rgba(255,255,255,0)');
+  g.addColorStop(0.42, 'rgba(255,255,255,.30)');
+  g.addColorStop(0.5, 'rgba(255,255,255,.42)');
+  g.addColorStop(0.58, 'rgba(255,255,255,.10)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = g; c.fillRect(-W * 1.6, -H * 1.2, W * 3.2, H * 2.4);
+  c.restore();
+  /* 4) 커팅매트 느낌의 잔잔한 격자 + 교차점 점 무늬 */
+  const step = 26;
+  const ox = ((W % step) / 2) + 0.5, oy = ((H % step) / 2) + 0.5;
+  let ci = 0;
+  for(let x = ox; x < W; x += step, ci++){
+    const major = ci % 4 === 0;
+    c.strokeStyle = major ? 'rgba(86,112,152,.17)' : 'rgba(86,112,152,.09)';
+    c.lineWidth = major ? 1.4 : 1;
+    c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke();
+  }
+  ci = 0;
+  for(let y = oy; y < H; y += step, ci++){
+    const major = ci % 4 === 0;
+    c.strokeStyle = major ? 'rgba(86,112,152,.17)' : 'rgba(86,112,152,.09)';
+    c.lineWidth = major ? 1.4 : 1;
+    c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke();
+  }
+  c.fillStyle = 'rgba(86,112,152,.26)';
+  let xi = 0;
+  for(let x = ox; x < W; x += step, xi++){
+    let yi = 0;
+    for(let y = oy; y < H; y += step, yi++){
+      if((xi + yi) % 2 === 0){ c.beginPath(); c.arc(x, y, 1.25, 0, 6.2832); c.fill(); }
+    }
+  }
+  /* 5) 소프트 비네트 + 트레이 림(안쪽 하이라이트) */
+  g = c.createRadialGradient(W * 0.5, H * 0.46, Math.min(W, H) * 0.42, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
+  g.addColorStop(0, 'rgba(70,84,124,0)');
+  g.addColorStop(1, 'rgba(70,84,124,.14)');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  rr(c, 8.5, 8.5, W - 17, H - 17, 22);
+  c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 3; c.stroke();
+  rr(c, 11, 11, W - 22, H - 22, 20);
+  c.strokeStyle = 'rgba(120,140,180,.22)'; c.lineWidth = 1.5; c.stroke();
+}
 function mbCompose(){
   if(!MB.r || !MB.img) return;
   const r = MB.r, g = MB.g, b = MB.b, data = MB.img.data;
   const gw = MB.gw, gh = MB.gh;
+  const gap = MB.gap, gapOn = !!MB.gapOn && !!gap;
+  const skNow = SLIME_COLORS[SL.color] || SLIME_COLORS.mint;
+  const deepC = slimeHexRGB(skNow.deep);
   /* 은은한 언샤프(0.32)와 약한 채도 보정 — 예전 1.1 배율은 흰색을 255로 날려 하얗게 번졌다 */
   const US = 0.46, SAT = 1.12, CON = 1.07;
   for(let y = 0; y < gh; y++){
@@ -5566,11 +5710,43 @@ function mbCompose(){
       const lum = 0.299 * R + 0.587 * G2 + 0.114 * B;
       R = lum + (R - lum) * SAT; G2 = lum + (G2 - lum) * SAT; B = lum + (B - lum) * SAT;
       R = (R - 128) * CON + 128; G2 = (G2 - 128) * CON + 128; B = (B - 128) * CON + 128;
+      let A = 255;
+      if(gapOn){
+        const gv = gap[i];
+        if(gv < 0.96){
+          /* 오프닝(두께) → 알파: 가운데는 활짝 갈라져 바닥이 드러나고, 가장자리는 얇게 이어진다 */
+          const t = clamp((gv - 0.10) / 0.86, 0, 1);
+          A = Math.round(t * t * (3 - 2 * t) * 255);
+          if(A > 4){
+            /* 밀려난 슬라임 벽의 입체 테두리 — 빛은 왼쪽 위.
+               빛을 받는 벽은 젖은 슬라임 입술처럼 밝게 번들거리고,
+               반대쪽 벽은 슬라임 진한 색으로 살짝 가라앉는다 */
+            const gl = x > 0 ? gap[i - 1] : gv, gr = x < gw - 1 ? gap[i + 1] : gv;
+            const gu = y > 0 ? gap[i - gw] : gv, gd = y < gh - 1 ? gap[i + gw] : gv;
+            const sx = (gr - gl) * 0.5, sy = (gd - gu) * 0.5;
+            const sl = Math.sqrt(sx * sx + sy * sy);
+            if(sl > 0.01){
+              const slp = sl > 0.35 ? 1 : sl / 0.35;
+              const lit = clamp((sx * 0.62 + sy * 0.78) * 2.8, -1, 1) * slp;
+              const lip = clamp((gv - 0.42) / 0.4, 0, 1);   /* 1 = 아직 두꺼운 가장자리 입술 */
+              if(lit > 0){
+                const k = (0.35 + 0.55 * lip) * lit;
+                R += (255 - R) * k; G2 += (255 - G2) * k; B += (255 - B) * k;
+              } else if(lit < 0){
+                const k = (0.35 + 0.35 * lip) * (-lit);
+                R += (deepC[0] - R) * k; G2 += (deepC[1] - G2) * k; B += (deepC[2] - B) * k;
+                const dk = 1 - 0.14 * k;
+                R *= dk; G2 *= dk; B *= dk;
+              }
+            }
+          }
+        }
+      }
       const j = i * 4;
       data[j] = R < 0 ? 0 : (R > 255 ? 255 : R);
       data[j + 1] = G2 < 0 ? 0 : (G2 > 255 ? 255 : G2);
       data[j + 2] = B < 0 ? 0 : (B > 255 ? 255 : B);
-      data[j + 3] = 255;
+      data[j + 3] = A;
     }
   }
   MB.sctx.putImageData(MB.img, 0, 0);
@@ -5772,6 +5948,7 @@ function mbDown(e){
     mbStampDye(x, y, 15, mbPowderRGB(SL.selected, now), 0.4);
   } else {
     mbStamp(x, y, 0.5);
+    mbCarve(x, y, MB.carveRad, 0.86);   /* 꾹 누르면 그 자리가 갈라져 바닥이 드러난다 */
   }
   Snd.slimePress(0.42, SL.mix);
   Haptic.slimePoke();
@@ -5785,6 +5962,7 @@ function mbMove(e){
   const dx = x - pt.x, dy = y - pt.y;
   const dist = Math.hypot(dx, dy);
   if(dist < 0.01) return;
+  const fromX = pt.x, fromY = pt.y;
   const dt = Math.max(4, now - pt.t);
   const vx = dx / dt * 1000, vy = dy / dt * 1000;
   pt.x = x; pt.y = y; pt.t = now;
@@ -5805,6 +5983,12 @@ function mbMove(e){
     if(now - P.lastSprinkle > 140){ P.lastSprinkle = now; mbSprinkle(x, y, 1 + (Math.random() < 0.5 ? 1 : 0), SL.selected); Snd.slimeSprinkle(SL.selected, 2); Haptic.slimeSprinkle(); }
   } else {
     mbStamp(x, y, clamp(dist / 18, 0.12, 0.45));
+    /* 긁은 궤적을 따라 슬라임을 밀어내 바닥을 드러낸다 — 빠른 드래그도 끊기지 않게 보간 */
+    const steps = Math.max(1, Math.min(12, Math.ceil(dist / (MB.carveRad * 0.4))));
+    for(let s = 1; s <= steps; s++){
+      const k = s / steps;
+      mbCarve(fromX + dx * k, fromY + dy * k, MB.carveRad, 0.88);
+    }
   }
   /* 손가락이 지금 닿은 자리에만 국소 소용돌이를 심는다 (화면 전체가 뒤집히지 않음) */
   if(now - P.lastVortex > 40){
@@ -5838,7 +6022,7 @@ function updateMarble(dt, now){
   if(MB.wpx !== Math.round(W) || MB.hpx !== Math.round(H) || !MB.r){ mbEnsure(); mbInit(true); }
   if(!MB.r) return;
   const P = MB.pointer;
-  const live = P.down || MB.velOn || MB.vortices.length > 0 || MB.bubbles.length > 0 ||
+  const live = P.down || MB.velOn || MB.gapOn || MB.vortices.length > 0 || MB.bubbles.length > 0 ||
                MB.grains.length > 0 || MB.sparks.length > 0 || MB.rings.length > 0;
   if(!live) return;                       /* 정지 상태: 연산 0 */
   MB.time += dt;
@@ -5848,6 +6032,7 @@ function updateMarble(dt, now){
     const v = MB.vortices[i]; v.t += dt;
     if(v.t >= v.life) MB.vortices.splice(i, 1);
   }
+  if(MB.gapOn) mbGapStep(dt);
 
   const moving = MB.velOn ? mbFluidStep(dt) : false;
   if(MB.velOn && !moving) MB.velOn = false;   /* 속도장이 임계 아래로 가라앉음 → 정지 */
@@ -5941,12 +6126,15 @@ function drawMarble(now){
   if(!MB.dirty && !MB.needDraw) return;   /* 완전 정지: 캔버스를 그대로 두고 그리기 0 */
   MB.needDraw = false;
   if(MB.dirty) mbCompose();
+  mbEnsureFloor();
   cg.clearRect(0, 0, W, H);
+  if(MB.floor) cg.drawImage(MB.floor, 0, 0, W, H);
   cg.imageSmoothingEnabled = true;
   try{ cg.imageSmoothingQuality = 'medium'; }catch(e){}
   /* 2단계 업스케일: 39×84 → 78×168 → 풀스크린 (부드러운 마블링 결, 저비용) */
   if(MB.mid && MB.mctx){
     MB.mctx.imageSmoothingEnabled = true;
+    MB.mctx.clearRect(0, 0, MB.mid.width, MB.mid.height);   /* 긁혀 투명해진 곳이 지워지도록 매 프레임 비운다 */
     MB.mctx.drawImage(MB.small, 0, 0, MB.mid.width, MB.mid.height);
     cg.drawImage(MB.mid, 0, 0, W, H);
   } else {
@@ -7016,13 +7204,26 @@ window.__malang = {
     let vm = 0;
     if(MB.u){ for(let i = 0; i < MB.u.length; i++){ const s = MB.u[i] * MB.u[i] + MB.v[i] * MB.v[i]; if(s > vm) vm = s; } }
     const hist = MB.perf.hist.slice().sort(function(x, y){ return x - y; });
+    let gapMin = 1, gapOpen = 0;
+    if(MB.gap){ for(let i = 0; i < MB.gap.length; i++){ const gv = MB.gap[i]; if(gv < gapMin) gapMin = gv; if(gv < 0.92) gapOpen++; } }
     return { gw: MB.gw, gh: MB.gh, cells: MB.gw * MB.gh, dpr: DPR,
       bubbles: MB.bubbles.length, swirls: MB.swirls, pops: MB.pops, vortices: MB.vortices.length, particles: MB.particles.length, stamps: MB.stamps, grains: MB.grains.length, down: MB.pointer.down, hash: h, moving: MB.velOn, velMax: Math.round(Math.sqrt(vm) * 1000) / 1000,
+      gapOn: MB.gapOn, carves: MB.carves, gapMin: Math.round(gapMin * 1000) / 1000, gapOpen: gapOpen, floorReady: !!MB.floor,
       perf: { last: Math.round(MB.perf.last * 100) / 100, avg: Math.round(MB.perf.avg * 100) / 100, max: Math.round(MB.perf.max * 100) / 100, n: MB.perf.n,
         median: hist.length ? Math.round(hist[Math.floor(hist.length / 2)] * 100) / 100 : 0,
         p95: hist.length ? Math.round(hist[Math.min(hist.length - 1, Math.floor(hist.length * 0.95))] * 100) / 100 : 0 } };
   },
   get slimeMarbleBubbles(){ return MB.bubbles.filter(function(b){ return b.state === 'grow'; }).map(function(b){ return { x: b.x, y: b.y, r: b.r, maxR: b.maxR, big: b.big }; }); },
+  get slimeGap(){
+    let min = 1, open = 0, opening = 0, total = 0;
+    if(MB.gap) for(let i = 0; i < MB.gap.length; i++){ const gv = MB.gap[i]; total++; if(gv < min) min = gv; if(gv < 0.92) open++; if(gv > 0.10 && gv < 0.92) opening++; }
+    return { on: !!MB.gapOn, min: Math.round(min * 1000) / 1000, open: open, opening: opening, total: total, openRatio: total ? Math.round(open / total * 1000) / 1000 : 0, carves: MB.carves, carveRad: MB.carveRad, floorReady: !!MB.floor };
+  },
+  gapAt: function(px, py){
+    if(!MB.gap || !MB.gw) return 1;
+    const gx = clamp(Math.floor(px / MB.cellX), 0, MB.gw - 1), gy = clamp(Math.floor(py / MB.cellY), 0, MB.gh - 1);
+    return Math.round(MB.gap[gy * MB.gw + gx] * 1000) / 1000;
+  },
   get marbleThumb(){ try{ return MB.small ? MB.small.toDataURL() : ''; }catch(e){ return ''; } },
   get marbleBaseThumb(){ try{
     if(!MB.bx) return '';
